@@ -298,7 +298,7 @@ export const pieces: Piece[] = [
     price: 128,
     height: 74,
     hung: false,
-    story: "Crisp, cool and loose enough to roll the sleeves.",
+    story: "Fine cotton poplin, cool and crisp against the skin. Cut loose enough to roll the sleeves.",
     notes: { cloth: "Cotton poplin, 120s", lining: "Unlined", hardware: "Mother-of-pearl buttons", care: "Wash at 30°, hang to dry" },
     colours: [
       { name: "Sky stripe", swatch: "#9babd0", front: { src: "/garments/men/poplin-stripe-shirt.webp", width: 581, height: 602 } },
@@ -312,7 +312,7 @@ export const pieces: Piece[] = [
     price: 118,
     height: 66,
     hung: false,
-    story: "An open collar for long, warm evenings.",
+    story: "Washed linen with an open collar. It creases softly and breathes on warm nights.",
     notes: { cloth: "Washed linen", lining: "Unlined", hardware: "Coconut shell buttons", care: "Wash at 30°, hang to dry" },
     colours: [
       { name: "Sage", swatch: "#888d73", front: { src: "/garments/men/linen-camp-shirt.webp", width: 560, height: 572 } },
@@ -326,7 +326,7 @@ export const pieces: Piece[] = [
     price: 142,
     height: 72,
     hung: false,
-    story: "Heavy jersey with a white twill collar that softens with every wash.",
+    story: "Heavy jersey in wide hoops with a white twill collar. It softens with every wash.",
     notes: { cloth: "Heavyweight cotton jersey", lining: "Unlined", hardware: "Twill collar, rubber buttons", care: "Wash at 40°" },
     colours: [
       { name: "Navy and red", swatch: "#5b2c3a", front: { src: "/garments/men/hoop-rugby-shirt.webp", width: 520, height: 561 } },
@@ -340,7 +340,7 @@ export const pieces: Piece[] = [
     price: 168,
     height: 66,
     hung: false,
-    story: "A deep rollneck in wool you will reach for all winter.",
+    story: "Lambswool on a seven-gauge knit, thick and springy. The deep neck folds down twice.",
     notes: { cloth: "Lambswool, 7 gauge", lining: "Unlined", hardware: "Ribbed neck, cuffs and hem", care: "Hand wash cold, dry flat" },
     colours: [
       { name: "Navy", swatch: "#1f212e", front: { src: "/garments/men/rollneck-knit.webp", width: 528, height: 583 } },
@@ -351,10 +351,10 @@ export const pieces: Piece[] = [
     id: "cord-sport-coat",
     department: "men",
     name: "Cord Sport Coat",
-    price: 340,
+    price: 420,
     height: 76,
     hung: false,
-    story: "Wide-wale cord, soft shoulders, made to be worn every day.",
+    story: "Wide-wale cord with a soft shoulder and a half lining. It softens and shines a little where you wear it most.",
     notes: { cloth: "Cotton wide-wale corduroy", lining: "Half-lined in cupro", hardware: "Horn buttons, flap pockets", care: "Dry clean only" },
     colours: [
       { name: "Tobacco", swatch: "#493524", front: { src: "/garments/men/cord-sport-coat.webp", width: 533, height: 561 } },
@@ -368,7 +368,7 @@ export const pieces: Piece[] = [
     price: 210,
     height: 62,
     hung: false,
-    story: "A trucker jacket in cord that will only get better.",
+    story: "Corduroy in a trucker cut, with brass shanks that dull with time. Unlined, easy to throw on.",
     notes: { cloth: "Cotton corduroy", lining: "Unlined", hardware: "Antique brass shanks", care: "Wash at 30°, inside out" },
     colours: [
       { name: "Camel", swatch: "#8c704e", front: { src: "/garments/men/cord-trucker.webp", width: 582, height: 564 } },
@@ -379,10 +379,10 @@ export const pieces: Piece[] = [
     id: "varsity-jacket",
     department: "men",
     name: "Varsity Jacket",
-    price: 360,
+    price: 440,
     height: 68,
     hung: true,
-    story: "Boiled wool body, leather sleeves, a chenille letter of your own.",
+    story: "A boiled wool body, supple leather sleeves and a chenille letter. Quilted satin inside.",
     notes: { cloth: "Boiled wool, leather sleeves", lining: "Quilted satin", hardware: "Snap front, striped rib trims", care: "Specialist clean" },
     colours: [
       { name: "Crimson", swatch: "#8f544f", front: { src: "/garments/men/varsity-jacket.webp", width: 402, height: 516 } },
@@ -396,7 +396,7 @@ export const pieces: Piece[] = [
     price: 140,
     height: 72,
     hung: true,
-    story: "Loopback cotton with a two-way zip and red cross-stitch details.",
+    story: "Dense loopback cotton that keeps its shape. A two-way zip and red cross-stitch at the seams.",
     notes: { cloth: "Loopback cotton, 480 g/m²", lining: "Unlined hood", hardware: "Two-way metal zip", care: "Wash at 30°, inside out" },
     colours: [
       { name: "Black", swatch: "#1d1c1b", front: { src: "/garments/men/zip-hoodie.webp", width: 406, height: 517 } },
@@ -410,7 +410,7 @@ export const pieces: Piece[] = [
     price: 48,
     height: 66,
     hung: true,
-    story: "The tee, made heavier, cut boxier, with a neck that holds its shape.",
+    story: "Thick cotton jersey, cut square. The taped neck holds its line wash after wash.",
     notes: { cloth: "Heavyweight cotton, 280 g/m²", lining: "Unlined", hardware: "Taped neck", care: "Wash at 30°, inside out" },
     colours: [
       { name: "Black", swatch: "#201e1d", front: { src: "/garments/men/heavy-tee.webp", width: 399, height: 503 } },
@@ -425,7 +425,7 @@ export const pieces: Piece[] = [
     price: 64,
     height: 66,
     hung: true,
-    story: "Stone-washed grey with a winged skull, cracked like an old print.",
+    story: "Garment-washed grey with a winged print, cracked a little, as if it was always yours.",
     notes: { cloth: "Heavyweight cotton, garment washed", lining: "Unlined", hardware: "Taped neck", care: "Wash at 30°, inside out" },
     colours: [
       { name: "Washed grey", swatch: "#686565", front: { src: "/garments/men/winged-tee.webp", width: 411, height: 503 } },
@@ -439,7 +439,7 @@ export const pieces: Piece[] = [
     price: 64,
     height: 66,
     hung: true,
-    story: "A broken heart, bound in barbed wire.",
+    story: "Washed heavy cotton with a heart bound in wire, printed to look worn in.",
     notes: { cloth: "Heavyweight cotton, garment washed", lining: "Unlined", hardware: "Taped neck", care: "Wash at 30°, inside out" },
     colours: [
       { name: "Washed grey", swatch: "#5a595a", front: { src: "/garments/men/chain-heart-tee.webp", width: 410, height: 521 } },
@@ -450,10 +450,10 @@ export const pieces: Piece[] = [
     id: "pleated-wool-trouser",
     department: "men",
     name: "Pleated Wool Trouser",
-    price: 180,
+    price: 220,
     height: 104,
     hung: false,
-    story: "Double pleats and a wide leg in grey flannel.",
+    story: "Grey flannel with double pleats and a wide leg. Soft, warm, and it falls straight.",
     notes: { cloth: "Wool flannel", lining: "Pocketing in cotton", hardware: "Hook and bar, zip fly", care: "Dry clean only" },
     colours: [
       { name: "Flannel", swatch: "#525152", front: { src: "/garments/men/pleated-wool-trouser.webp", width: 352, height: 628 } },
@@ -467,7 +467,7 @@ export const pieces: Piece[] = [
     price: 140,
     height: 100,
     hung: false,
-    story: "Garment-dyed twill, tapered to sit just above the shoe.",
+    story: "Garment-dyed twill, soft from the first wear. Tapered to stop just above the shoe.",
     notes: { cloth: "Cotton twill, garment dyed", lining: "Pocketing in cotton", hardware: "Zip fly, horn button", care: "Wash at 30°" },
     colours: [
       { name: "Khaki", swatch: "#a79981", front: { src: "/garments/men/tapered-khaki.webp", width: 295, height: 605 } },
@@ -483,7 +483,7 @@ export const pieces: Piece[] = [
     hung: false,
     shoes: true,
     sizes: ["40", "41", "42", "43", "44", "45"],
-    story: "Soft suede on a natural rubber cupsole.",
+    story: "Soft calf suede on a natural rubber cupsole. Quiet underfoot.",
     notes: { cloth: "Calf suede", lining: "Leather lining", hardware: "Waxed cotton laces", care: "Brush clean" },
     colours: [
       { name: "Tobacco", swatch: "#7b6151", front: { src: "/garments/men/suede-low-top.webp", width: 569, height: 312 } },
@@ -499,7 +499,7 @@ export const pieces: Piece[] = [
     hung: false,
     shoes: true,
     sizes: ["40", "41", "42", "43", "44", "45"],
-    story: "Two eyelets, crepe sole, made to walk in all day.",
+    story: "Calf suede, two eyelets and a crepe sole that gives with every step.",
     notes: { cloth: "Calf suede", lining: "Unlined", hardware: "Crepe sole", care: "Brush clean" },
     colours: [
       { name: "Sand", swatch: "#a28b71", front: { src: "/garments/men/desert-boot.webp", width: 521, height: 378 } },
