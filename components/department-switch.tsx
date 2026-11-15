@@ -65,6 +65,8 @@ export function DepartmentSwitch({
                   text,
                   "flex items-center rounded-sm underline-offset-8 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                   !vertical && "h-11",
+                  // In the spine the words run up the page, so give each link a full-size target across.
+                  vertical && "min-w-11 justify-center",
                   active
                     ? "text-foreground underline decoration-1"
                     : "text-muted-foreground",

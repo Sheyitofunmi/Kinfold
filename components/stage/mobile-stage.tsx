@@ -361,7 +361,7 @@ export function MobileStage() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative h-stage cursor-grab touch-pan-y overflow-hidden bg-background select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
+        className="relative isolate h-stage cursor-grab touch-pan-y overflow-hidden bg-background select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
       >
         {/* Oversized pale type, and line doodles that float. */}
         <p

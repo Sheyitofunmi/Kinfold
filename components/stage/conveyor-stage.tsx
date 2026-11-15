@@ -145,9 +145,12 @@ export function ConveyorStage() {
         item.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${near.toFixed(4)})`;
         item.style.zIndex = String(Math.round(depth * 1000));
         const turn = item.firstElementChild as HTMLElement | null;
-        if (turn)
+        if (turn) {
           turn.style.transform = `rotateY(${(Math.sin(angle) * 62).toFixed(2)}deg) rotateZ(${(sway * (0.4 + 0.6 * depth)).toFixed(2)}deg)`;
-        item.style.filter = `brightness(${(0.22 + 0.78 * depth ** 2.2).toFixed(3)}) blur(${((1 - depth) * 2.2).toFixed(1)}px)`;
+          // Dim and blur go on this wrapper, not the item: the item is 0 wide, and Safari clips a filter
+          // to the box of the element that has it, which left the far pieces as thin strips.
+          turn.style.filter = `brightness(${(0.22 + 0.78 * depth ** 2.2).toFixed(3)}) blur(${((1 - depth) * 2.2).toFixed(1)}px)`;
+        }
         const sheen = item.querySelector<HTMLElement>("[data-sheen]");
         if (sheen) {
           const turn = Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -335,7 +338,7 @@ export function ConveyorStage() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative h-stage cursor-grab touch-pan-y overflow-hidden bg-background select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
+        className="relative isolate h-stage cursor-grab touch-pan-y overflow-hidden bg-background select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:cursor-grabbing"
       >
         {/* The spotlight: a cone from above and a pool of light on the floor. */}
         <div

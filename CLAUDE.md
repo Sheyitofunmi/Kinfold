@@ -161,7 +161,7 @@ All tokens live in `app/globals.css`. Use tokens, never raw values, in component
 
 ### Men — "the night shift" conveyor (`conveyor-stage.tsx`)
 
-- A dry-cleaner's conveyor in the dark: an oval track, garments hanging round it. **Depth is worked out by hand** (position, size, stacking order and dimming/blur per piece from its angle) rather than with browser 3D, because browser 3D sliced garments where their planes crossed. Each garment still turns in its own 3D space (`perspective-midrange` on the item, `rotateY` on its inner wrapper) and sways with the speed.
+- A dry-cleaner's conveyor in the dark: an oval track, garments hanging round it. **Depth is worked out by hand** (position, size, stacking order and dimming/blur per piece from its angle) rather than with browser 3D, because browser 3D sliced garments where their planes crossed. Each garment still turns in its own 3D space (`perspective-midrange` on the item, `rotateY` on its inner wrapper) and sways with the speed. **The dim and blur `filter` sits on the inner (turning) wrapper, never on the item**: the item is 0 wide and Safari clips a filter to its element's box, which drew the far pieces as thin strips.
 - A critically damped spring moves the conveyor; drag to spin it (it coasts a little on release and stops on a piece), click a piece to bring it round, arrows and keys. Autoplay every 3.8 s. Info at the bottom: number, colour, name, price, "Look closer", sizes, colours, Add to bag, previous / pause / next.
 
 ### Children — "the mobile" (`mobile-stage.tsx`)
@@ -198,7 +198,7 @@ Each item is a "big change": state a 5-line plan and get a go-ahead first. Ask o
 3. ~~Receipt improvements~~ — **done** (Nov 2026): quantity steppers, prints up on phones.
 4. ~~Saved items, store footer, share images~~ — **done** (Nov 2026). **Deploy is waiting on the owner**: she creates the private GitHub repo `kinfold`, it is attached to the session and pushed (commits in her name only), then she imports it in Vercel and sets the variables in `DEPLOY.md` (`NEXT_PUBLIC_SITE_URL`, `APP_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
 5. **Edit the placeholder copy and prices** with the owner (stories, notes, measurements in `lib/catalog.ts`).
-6. **Before anything goes public:** full review checklist, Safari and tablet testing (3D, masks and backface rules behave differently in Safari), a keyboard and screen-reader pass, and image licensing: the garment pictures come from the owner's own prompt sheets; confirm she has the right to publish them.
+6. **Before anything goes public:** ~~WebKit, tablet, axe and keyboard pass~~ — **done** (Nov 2026, see section 9). Still to do: a quick check on a real iPhone and with VoiceOver, and image licensing: the garment pictures come from the owner's own prompt sheets; confirm she has the right to publish them.
 
 ## 8. Mechanics worth borrowing from the reference prompts (ideas only)
 
@@ -215,4 +215,9 @@ Each item is a "big change": state a 5-line plan and get a go-ahead first. Ask o
 
 - `pnpm install`, then `pnpm dev` (needs `NEXT_PUBLIC_SITE_URL`, see `.env.example`).
 - Before saying anything is done: `pnpm lint`, `pnpm typecheck`, `pnpm build`, then look at every page in a browser at 1440×900 and 390×844: no console errors, no sideways scroll.
-- Not yet tested: Safari, tablet widths, full keyboard and screen-reader pass.
+- **Audit, Nov 2026** (scripts were in the session's scratch folder, not the repo):
+  - WebKit (Safari's engine, via Playwright) at 1440×900, 820×1180 and 390×844 on every page: no errors, no sideways scroll; screenshots checked by eye. Fixed: the Men conveyor's far pieces drawing as thin strips (see Men), and stage pieces drawing over the open bag (each stage `<section>` is now `isolate`, so the pieces' z-index up to 1000 stays inside the stage).
+  - axe (WCAG checker) on every page at desktop and phone, plus the open receipt: clean apart from the huge pale piece name behind the Women stage, which is decoration (exempt from contrast rules).
+  - Keyboard: tabbed through every page; logical order, a visible focus ring on every stop. Fixed: the spine's department links were 16px wide; they are now at least 44px (`min-w-11` in the vertical switch).
+  - Testing in WebKit locally: run `next dev` (production `next start` sends HSTS, which WebKit applies to localhost and then fails on https). The Next dev badge sits over the bag button bottom-left; click the bag by script.
+- **Still not tested:** a real iPhone/iPad Safari (only the WebKit engine), and a real screen reader (VoiceOver or NVDA); names and roles were checked by axe only.

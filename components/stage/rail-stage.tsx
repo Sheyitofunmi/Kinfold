@@ -447,7 +447,7 @@ export function RailStage() {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         className={cn(
-          "relative h-stage touch-pan-y overflow-hidden bg-background transition-opacity duration-700 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+          "relative isolate h-stage touch-pan-y overflow-hidden bg-background transition-opacity duration-700 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
           ready ? "opacity-100" : "opacity-0",
         )}
       >
