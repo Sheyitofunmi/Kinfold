@@ -1,0 +1,309 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn.css";
+
+/*
+  Theme
+  -----
+  1. Raw values live in :root (light) and the dark media query below.
+  2. @theme maps them to Tailwind classes: bg-primary, font-heading, px-gutter...
+  Change a value here and it changes everywhere. Do not hard-code values in components.
+*/
+
+@theme inline {
+  /* Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-paper: var(--paper);
+  --color-runway: var(--runway);
+  --color-runway-foreground: var(--runway-foreground);
+
+  /* Fonts (loaded in app/layout.tsx) */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-anybody), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Spacing: p-4 = 4 x the base unit. Named sizes below add px-gutter, py-section, h-header, max-w-page. */
+  --spacing: 0.25rem;
+  --spacing-gutter: 1.25rem;
+  --spacing-section: 5rem;
+  --spacing-header: 4rem;
+  --spacing-spine: 4.5rem;
+  --container-page: 72rem;
+
+  /* Motion: one long soft ease-out for almost everything. */
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --animate-rail-in: rail-in 0.7s var(--ease-soft) backwards;
+  --animate-print: print 1.2s steps(18, end) both;
+  --animate-print-up: print-up 1.2s steps(18, end) both;
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+  --animate-breathe: breathe 7s ease-in-out infinite alternate;
+  --animate-badge-pop: badge-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+  /* A piece going back on its hanger: it drops in and settles with a small swing. */
+  @keyframes rail-in {
+    from {
+      opacity: 0;
+      transform: translateY(-1.5rem) rotate(-5deg);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(0) rotate(2deg);
+    }
+  }
+  /* The receipt is fed out in small jerks, like a till printer. */
+  @keyframes print {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  /* On phones the receipt feeds up out of the bottom of the screen, like paper from a till. */
+  @keyframes print-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  /* Doodles in the Children's department float slowly. */
+  @keyframes drift {
+    to {
+      transform: translate(0.75rem, -1rem) rotate(6deg);
+    }
+  }
+  /* A finished look rocks very slightly, as if hanging in still air. */
+  @keyframes breathe {
+    from {
+      rotate: -0.6deg;
+    }
+    to {
+      rotate: 0.6deg;
+    }
+  }
+  @keyframes badge-pop {
+    40% {
+      transform: scale(1.45);
+    }
+  }
+
+  /* Radius: one base value, the scale follows it */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* One look for now: the sage plaster studio. The dark runway chapter uses runway and runway-foreground. */
+  color-scheme: light;
+  --radius: 0.125rem;
+
+  --background: #d4dacf;
+  --foreground: #1c2620;
+  --card: #e7ebe2;
+  --card-foreground: #1c2620;
+  --popover: #f6f7f2;
+  --popover-foreground: #1c2620;
+  --primary: #1c2620;
+  --primary-foreground: #f6f7f2;
+  --secondary: #e1e6dc;
+  --secondary-foreground: #1c2620;
+  --muted: #dfe4d9;
+  --muted-foreground: #48544b;
+  --accent: #c4ccbd;
+  --accent-foreground: #1c2620;
+  --destructive: oklch(0.5 0.2 27);
+  --destructive-foreground: #f6f7f2;
+  --border: rgb(28 38 32 / 16%);
+  --input: #667066;
+  --ring: #1c2620;
+  --overlay: rgb(28 38 32 / 50%);
+  --paper: #f6f7f2;
+  --runway: #0e1512;
+  --runway-foreground: #eef1ea;
+}
+
+/*
+  The dark chapter (Men). Put this class on a wrapper and every token inside it turns to night.
+  Dialogs render outside the wrapper, so the receipt stays paper-white.
+*/
+.theme-runway {
+  --background: var(--runway);
+  --foreground: var(--runway-foreground);
+  --card: #121a16;
+  --card-foreground: var(--runway-foreground);
+  --primary: var(--runway-foreground);
+  --primary-foreground: var(--runway);
+  --secondary: #18211c;
+  --secondary-foreground: var(--runway-foreground);
+  --muted: #18211c;
+  --muted-foreground: #9aa79d;
+  --accent: #223029;
+  --accent-foreground: var(--runway-foreground);
+  --border: rgb(238 241 234 / 18%);
+  --input: #7d8a80;
+  --ring: var(--runway-foreground);
+  --paper: #18211c;
+}
+
+/* Makes `dark:` classes follow the same rule: class "dark", or OS dark without class "light". */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading tracking-tight text-balance;
+  }
+}
+
+/* The home stage fills the screen: under the top bar on phones, beside the spine on wider screens. */
+@utility h-stage {
+  height: calc(100svh - var(--spacing-header));
+  min-height: 35rem;
+  @media (width >= 48rem) {
+    height: 100svh;
+  }
+}
+
+/* Text that reads bottom to top, for the spine. */
+@utility spine-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* The torn, zig-zag bottom edge of the receipt. */
+@utility receipt-edge {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 1rem 100%;
+}
+/* The same torn edge along the top, for the receipt that feeds up on phones. */
+@utility receipt-edge-top {
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / 1rem 100%;
+}
+
+/* A made-up barcode for the foot of the receipt. */
+@utility barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--foreground) 0 2px,
+    transparent 2px 4px,
+    var(--foreground) 4px 5px,
+    transparent 5px 8px,
+    var(--foreground) 8px 11px,
+    transparent 11px 12px,
+    var(--foreground) 12px 13px,
+    transparent 13px 17px
+  );
+}
+
+/* A band of light that slides across a garment as it turns. Position is set from script. */
+@utility sheen {
+  background-image: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 60%) 50%, transparent 62%);
+  background-size: 320% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: soft-light;
+}
+
+/* A sideways list that scrolls without showing a scrollbar (the rail). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Letters drawn as outlines only (the big look numbers). */
+@utility outline-type {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--foreground);
+}
+
+/*
+  The department switch. The old stage leaves sideways in a blur (left when moving on down the
+  spine, right when going back) while the page colours fade, and the new stage fades in and builds
+  itself (components/stage/arrival.ts). Only links tagged by the switch animate this way.
+*/
+::view-transition-old(.stage-out-left) {
+  animation: 620ms var(--ease-soft) both stage-leave-left;
+}
+::view-transition-old(.stage-out-right) {
+  animation: 620ms var(--ease-soft) both stage-leave-right;
+}
+::view-transition-new(.stage-in) {
+  animation: 520ms var(--ease-soft) 180ms both stage-arrive;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 700ms;
+  animation-timing-function: var(--ease-soft);
+}
+
+@keyframes stage-leave-left {
+  to {
+    translate: -10% 0;
+    opacity: 0;
+    filter: blur(14px);
+  }
+}
+@keyframes stage-leave-right {
+  to {
+    translate: 10% 0;
+    opacity: 0;
+    filter: blur(14px);
+  }
+}
+@keyframes stage-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.stage-out-left),
+  ::view-transition-old(.stage-out-right),
+  ::view-transition-new(.stage-in) {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+}

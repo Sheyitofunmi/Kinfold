@@ -1,0 +1,824 @@
+/*
+  Every piece in the store, for all three departments. Garments only: no people anywhere.
+
+  Pictures are transparent WebP files in /public/garments, cut from the owner's chosen garment
+  sheets. A picture whose piece is `hung` includes its own hanger and starts at the tip of the hook;
+  any other picture is drawn on a wire hanger by the site.
+
+  `height` is how tall the piece hangs, in centimetres, including its hanger when the picture has one.
+  Pictures are scaled from it, so a gown hangs twice as long as a tee and a child's dress is small.
+*/
+
+export type Department = "women" | "men" | "children";
+
+export type Picture = { src: string; width: number; height: number };
+
+/** One colour of a piece. `filter` is set when the colour is made by tinting the first picture. */
+export type Colourway = { name: string; swatch: string; front: Picture; filter?: string };
+
+export type Piece = {
+  id: string;
+  department: Department;
+  name: string;
+  /** Price in US dollars. */
+  price: number;
+  /** How tall the piece hangs, in centimetres. */
+  height: number;
+  /** True when the picture includes its own hanger. */
+  hung: boolean;
+  /** Shoes stand on the floor: no hanger, and they stay off the rails. */
+  shoes?: boolean;
+  /** Sizes for this piece when they differ from its department's (shoes). */
+  sizes?: string[];
+  /** One line for the product page. */
+  story: string;
+  /** What it is made of, for the product page. */
+  notes: { cloth: string; lining: string; hardware: string; care: string };
+  /** Real colours, each with its own picture. The first is the default. */
+  colours: Colourway[];
+  /** The back of the piece, when there is a picture of it. */
+  back?: Picture;
+  /** Offer tinted colours as well. Off for pieces that are very dark or very light, which do not tint. */
+  tints: boolean;
+};
+
+export const pieces: Piece[] = [
+  {
+    id: "gathered-satin-gown",
+    department: "women",
+    name: "Gathered Satin Gown",
+    price: 820,
+    height: 134,
+    hung: true,
+    story: "A gathered bodice and a skirt that pools at the floor.",
+    notes: { cloth: "Duchess satin", lining: "Lined bodice", hardware: "Concealed zip, crossed straps", care: "Dry clean only" },
+    colours: [
+      { name: "Oxblood", swatch: "#461816", front: { src: "/garments/women/gathered-satin-gown.webp", width: 312, height: 938 } },
+    ],
+    back: { src: "/garments/women/gathered-satin-gown-back.webp", width: 294, height: 926 },
+    tints: false,
+  },
+  {
+    id: "evening-blazer",
+    department: "women",
+    name: "Evening Blazer",
+    price: 420,
+    height: 62,
+    hung: true,
+    story: "Cut long and soft at the shoulder, for nights that start at six.",
+    notes: { cloth: "Wool and mohair twill", lining: "Cupro, fully lined", hardware: "Two horn buttons", care: "Dry clean only" },
+    colours: [
+      { name: "Ink", swatch: "#1c1a17", front: { src: "/garments/women/evening-blazer.webp", width: 313, height: 553 } },
+    ],
+    back: { src: "/garments/women/evening-blazer-back.webp", width: 304, height: 515 },
+    tints: false,
+  },
+  {
+    id: "sage-pleated-gown",
+    department: "women",
+    name: "Pleated Chiffon Gown",
+    price: 1160,
+    height: 140,
+    hung: false,
+    story: "Hundreds of fine pleats that open as she walks, with a gold buckle at the waist.",
+    notes: { cloth: "Silk chiffon, sunray pleated", lining: "Silk crepe slip", hardware: "Gold buckle belt", care: "Specialist clean" },
+    colours: [
+      { name: "Sage", swatch: "#9da292", front: { src: "/garments/women/sage-pleated-gown.webp", width: 329, height: 566 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "long-trench",
+    department: "women",
+    name: "Long Belted Trench",
+    price: 690,
+    height: 128,
+    hung: true,
+    story: "Calf-length and belted, with a storm flap for the weather that always comes.",
+    notes: { cloth: "Dense cotton gabardine", lining: "Half-lined in cupro", hardware: "Horn buttons, buckled belt and cuffs", care: "Dry clean only" },
+    colours: [
+      { name: "Bone", swatch: "#d8c7b5", front: { src: "/garments/women/long-trench.webp", width: 295, height: 900 } },
+    ],
+    back: { src: "/garments/women/long-trench-back.webp", width: 299, height: 890 },
+    tints: true,
+  },
+  {
+    id: "feather-jacket",
+    department: "women",
+    name: "Feather Jacket",
+    price: 980,
+    height: 58,
+    hung: false,
+    story: "A cloud of soft feathers, cut short to sit over anything.",
+    notes: { cloth: "Ostrich feather on silk organza", lining: "Silk habotai", hardware: "Hook and eye front", care: "Specialist clean" },
+    colours: [
+      { name: "Blush", swatch: "#dbc1b6", front: { src: "/garments/women/feather-jacket.webp", width: 484, height: 452 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "bias-slip-gown",
+    department: "women",
+    name: "Bias Slip Gown",
+    price: 380,
+    height: 134,
+    hung: true,
+    story: "Cut on the bias so it moves like water and falls to the ankle.",
+    notes: { cloth: "Washed silk satin, 22 momme", lining: "Unlined", hardware: "Adjustable silk straps", care: "Hand wash cold, dry flat" },
+    colours: [
+      { name: "Merlot", swatch: "#441716", front: { src: "/garments/women/bias-slip-gown.webp", width: 278, height: 913 } },
+    ],
+    back: { src: "/garments/women/bias-slip-gown-back.webp", width: 266, height: 901 },
+    tints: false,
+  },
+  {
+    id: "billow-blouse",
+    department: "women",
+    name: "Billow Sleeve Blouse",
+    price: 360,
+    height: 52,
+    hung: false,
+    story: "Full sleeves, a high gathered neck, and a sheen like pearl.",
+    notes: { cloth: "Silk satin", lining: "Unlined", hardware: "Covered buttons at the cuffs", care: "Hand wash cold" },
+    colours: [
+      { name: "Shell pink", swatch: "#e5d1c9", front: { src: "/garments/women/billow-blouse.webp", width: 433, height: 435 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "liquid-slip-gown",
+    department: "women",
+    name: "Liquid Slip Gown",
+    price: 380,
+    height: 134,
+    hung: true,
+    story: "A colour that catches the last of the light.",
+    notes: { cloth: "Silk satin, 22 momme", lining: "Unlined", hardware: "Adjustable silk straps", care: "Hand wash cold, dry flat" },
+    colours: [
+      { name: "Champagne", swatch: "#d0b293", front: { src: "/garments/women/liquid-slip-gown.webp", width: 269, height: 935 } },
+    ],
+    back: { src: "/garments/women/liquid-slip-gown-back.webp", width: 258, height: 924 },
+    tints: true,
+  },
+  {
+    id: "powder-long-coat",
+    department: "women",
+    name: "Powder Long Coat",
+    price: 740,
+    height: 112,
+    hung: false,
+    story: "Clean and long, in double-faced wool the colour of a winter sky.",
+    notes: { cloth: "Double-faced wool", lining: "Unlined, bound seams", hardware: "Concealed buttons", care: "Dry clean only" },
+    colours: [
+      { name: "Powder blue", swatch: "#bac6d1", front: { src: "/garments/women/powder-long-coat.webp", width: 272, height: 516 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "satin-wrap-dress",
+    department: "women",
+    name: "Satin Wrap Coat-Dress",
+    price: 780,
+    height: 118,
+    hung: false,
+    story: "A trench cut in liquid satin, tied at the waist.",
+    notes: { cloth: "Silk satin", lining: "Silk habotai", hardware: "Self-tie belt, tabbed cuffs", care: "Dry clean only" },
+    colours: [
+      { name: "Champagne", swatch: "#ddccbe", front: { src: "/garments/women/satin-wrap-dress.webp", width: 250, height: 537 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "soft-wool-blazer",
+    department: "women",
+    name: "Soft Wool Blazer",
+    price: 460,
+    height: 60,
+    hung: true,
+    story: "The blazer that goes over everything, and wins every time.",
+    notes: { cloth: "Brushed wool flannel", lining: "Half-lined in cupro", hardware: "Two corozo buttons", care: "Dry clean only" },
+    colours: [
+      { name: "Taupe", swatch: "#7d6857", front: { src: "/garments/women/soft-wool-blazer.webp", width: 322, height: 550 } },
+    ],
+    back: { src: "/garments/women/soft-wool-blazer-back.webp", width: 308, height: 520 },
+    tints: true,
+  },
+  {
+    id: "moon-slip-gown",
+    department: "women",
+    name: "Moon Slip Gown",
+    price: 380,
+    height: 134,
+    hung: true,
+    story: "Pale as moonlight, with a low back.",
+    notes: { cloth: "Silk charmeuse", lining: "Unlined", hardware: "Crossed straps at the back", care: "Hand wash cold, dry flat" },
+    colours: [
+      { name: "Pearl", swatch: "#e0d1c0", front: { src: "/garments/women/moon-slip-gown.webp", width: 276, height: 938 } },
+    ],
+    back: { src: "/garments/women/moon-slip-gown-back.webp", width: 263, height: 922 },
+    tints: false,
+  },
+  {
+    id: "sculpted-ruffle-top",
+    department: "women",
+    name: "Sculpted Ruffle Top",
+    price: 540,
+    height: 52,
+    hung: false,
+    story: "One shoulder of organza, folded into a single sculpted bloom.",
+    notes: { cloth: "Silk organza", lining: "Silk crepe lining", hardware: "Invisible side zip", care: "Specialist clean" },
+    colours: [
+      { name: "Ivory", swatch: "#e9e1d9", front: { src: "/garments/women/sculpted-ruffle-top.webp", width: 340, height: 419 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "pleated-maxi-skirt",
+    department: "women",
+    name: "Pleated Maxi Skirt",
+    price: 460,
+    height: 96,
+    hung: false,
+    story: "Knife pleats from waist to floor that swing as you turn.",
+    notes: { cloth: "Pleated crepe", lining: "Half slip", hardware: "Side zip", care: "Hand wash cold, hang to dry" },
+    colours: [
+      { name: "Ivory", swatch: "#eae3da", front: { src: "/garments/women/pleated-maxi-skirt.webp", width: 395, height: 526 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "field-trench",
+    department: "women",
+    name: "Field Trench",
+    price: 640,
+    height: 126,
+    hung: true,
+    story: "A warmer trench in brushed wool, for the colder half of the year.",
+    notes: { cloth: "Brushed wool gabardine", lining: "Fully lined in cupro", hardware: "Horn buttons, buckled belt and cuffs", care: "Dry clean only" },
+    colours: [
+      { name: "Fawn", swatch: "#8e7560", front: { src: "/garments/women/field-trench.webp", width: 324, height: 893 } },
+    ],
+    back: { src: "/garments/women/field-trench-back.webp", width: 326, height: 894 },
+    tints: true,
+  },
+  {
+    id: "satin-wide-trouser",
+    department: "women",
+    name: "Satin Wide Trouser",
+    price: 420,
+    height: 104,
+    hung: false,
+    story: "Fluid satin with deep pleats that move with every step.",
+    notes: { cloth: "Silk satin, 22 momme", lining: "Unlined", hardware: "Hook and bar, side zip", care: "Dry clean only" },
+    colours: [
+      { name: "Blush", swatch: "#dabeb3", front: { src: "/garments/women/satin-wide-trouser.webp", width: 256, height: 521 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "leather-mary-jane",
+    department: "women",
+    name: "Leather Mary Jane",
+    price: 260,
+    height: 13,
+    hung: false,
+    shoes: true,
+    sizes: ["36", "37", "38", "39", "40", "41"],
+    story: "A square toe, a low block heel and one buckled strap.",
+    notes: { cloth: "Polished calf leather", lining: "Leather lining", hardware: "Buckled strap", care: "Wipe clean, use a cream" },
+    colours: [
+      { name: "Black", swatch: "#574d45", front: { src: "/garments/women/leather-mary-jane.webp", width: 505, height: 366 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "poplin-stripe-shirt",
+    department: "men",
+    name: "Poplin Stripe Shirt",
+    price: 128,
+    height: 74,
+    hung: false,
+    story: "Crisp, cool and loose enough to roll the sleeves.",
+    notes: { cloth: "Cotton poplin, 120s", lining: "Unlined", hardware: "Mother-of-pearl buttons", care: "Wash at 30°, hang to dry" },
+    colours: [
+      { name: "Sky stripe", swatch: "#9babd0", front: { src: "/garments/men/poplin-stripe-shirt.webp", width: 581, height: 602 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "linen-camp-shirt",
+    department: "men",
+    name: "Linen Camp Shirt",
+    price: 118,
+    height: 66,
+    hung: false,
+    story: "An open collar for long, warm evenings.",
+    notes: { cloth: "Washed linen", lining: "Unlined", hardware: "Coconut shell buttons", care: "Wash at 30°, hang to dry" },
+    colours: [
+      { name: "Sage", swatch: "#888d73", front: { src: "/garments/men/linen-camp-shirt.webp", width: 560, height: 572 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "hoop-rugby-shirt",
+    department: "men",
+    name: "Hoop Rugby Shirt",
+    price: 142,
+    height: 72,
+    hung: false,
+    story: "Heavy jersey with a white twill collar that softens with every wash.",
+    notes: { cloth: "Heavyweight cotton jersey", lining: "Unlined", hardware: "Twill collar, rubber buttons", care: "Wash at 40°" },
+    colours: [
+      { name: "Navy and red", swatch: "#5b2c3a", front: { src: "/garments/men/hoop-rugby-shirt.webp", width: 520, height: 561 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "rollneck-knit",
+    department: "men",
+    name: "Rollneck Knit",
+    price: 168,
+    height: 66,
+    hung: false,
+    story: "A deep rollneck in wool you will reach for all winter.",
+    notes: { cloth: "Lambswool, 7 gauge", lining: "Unlined", hardware: "Ribbed neck, cuffs and hem", care: "Hand wash cold, dry flat" },
+    colours: [
+      { name: "Navy", swatch: "#1f212e", front: { src: "/garments/men/rollneck-knit.webp", width: 528, height: 583 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "cord-sport-coat",
+    department: "men",
+    name: "Cord Sport Coat",
+    price: 340,
+    height: 76,
+    hung: false,
+    story: "Wide-wale cord, soft shoulders, made to be worn every day.",
+    notes: { cloth: "Cotton wide-wale corduroy", lining: "Half-lined in cupro", hardware: "Horn buttons, flap pockets", care: "Dry clean only" },
+    colours: [
+      { name: "Tobacco", swatch: "#493524", front: { src: "/garments/men/cord-sport-coat.webp", width: 533, height: 561 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "cord-trucker",
+    department: "men",
+    name: "Cord Trucker",
+    price: 210,
+    height: 62,
+    hung: false,
+    story: "A trucker jacket in cord that will only get better.",
+    notes: { cloth: "Cotton corduroy", lining: "Unlined", hardware: "Antique brass shanks", care: "Wash at 30°, inside out" },
+    colours: [
+      { name: "Camel", swatch: "#8c704e", front: { src: "/garments/men/cord-trucker.webp", width: 582, height: 564 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "varsity-jacket",
+    department: "men",
+    name: "Varsity Jacket",
+    price: 360,
+    height: 68,
+    hung: true,
+    story: "Boiled wool body, leather sleeves, a chenille letter of your own.",
+    notes: { cloth: "Boiled wool, leather sleeves", lining: "Quilted satin", hardware: "Snap front, striped rib trims", care: "Specialist clean" },
+    colours: [
+      { name: "Crimson", swatch: "#8f544f", front: { src: "/garments/men/varsity-jacket.webp", width: 402, height: 516 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "zip-hoodie",
+    department: "men",
+    name: "Zip Hoodie",
+    price: 140,
+    height: 72,
+    hung: true,
+    story: "Loopback cotton with a two-way zip and red cross-stitch details.",
+    notes: { cloth: "Loopback cotton, 480 g/m²", lining: "Unlined hood", hardware: "Two-way metal zip", care: "Wash at 30°, inside out" },
+    colours: [
+      { name: "Black", swatch: "#1d1c1b", front: { src: "/garments/men/zip-hoodie.webp", width: 406, height: 517 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "heavy-tee",
+    department: "men",
+    name: "Heavy Tee",
+    price: 48,
+    height: 66,
+    hung: true,
+    story: "The tee, made heavier, cut boxier, with a neck that holds its shape.",
+    notes: { cloth: "Heavyweight cotton, 280 g/m²", lining: "Unlined", hardware: "Taped neck", care: "Wash at 30°, inside out" },
+    colours: [
+      { name: "Black", swatch: "#201e1d", front: { src: "/garments/men/heavy-tee.webp", width: 399, height: 503 } },
+      { name: "White", swatch: "#e8e7ea", front: { src: "/garments/men/heavy-tee-white.webp", width: 399, height: 503 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "winged-tee",
+    department: "men",
+    name: "Winged Tee",
+    price: 64,
+    height: 66,
+    hung: true,
+    story: "Stone-washed grey with a winged skull, cracked like an old print.",
+    notes: { cloth: "Heavyweight cotton, garment washed", lining: "Unlined", hardware: "Taped neck", care: "Wash at 30°, inside out" },
+    colours: [
+      { name: "Washed grey", swatch: "#686565", front: { src: "/garments/men/winged-tee.webp", width: 411, height: 503 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "chain-heart-tee",
+    department: "men",
+    name: "Chain Heart Tee",
+    price: 64,
+    height: 66,
+    hung: true,
+    story: "A broken heart, bound in barbed wire.",
+    notes: { cloth: "Heavyweight cotton, garment washed", lining: "Unlined", hardware: "Taped neck", care: "Wash at 30°, inside out" },
+    colours: [
+      { name: "Washed grey", swatch: "#5a595a", front: { src: "/garments/men/chain-heart-tee.webp", width: 410, height: 521 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "pleated-wool-trouser",
+    department: "men",
+    name: "Pleated Wool Trouser",
+    price: 180,
+    height: 104,
+    hung: false,
+    story: "Double pleats and a wide leg in grey flannel.",
+    notes: { cloth: "Wool flannel", lining: "Pocketing in cotton", hardware: "Hook and bar, zip fly", care: "Dry clean only" },
+    colours: [
+      { name: "Flannel", swatch: "#525152", front: { src: "/garments/men/pleated-wool-trouser.webp", width: 352, height: 628 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "tapered-khaki",
+    department: "men",
+    name: "Tapered Chino",
+    price: 140,
+    height: 100,
+    hung: false,
+    story: "Garment-dyed twill, tapered to sit just above the shoe.",
+    notes: { cloth: "Cotton twill, garment dyed", lining: "Pocketing in cotton", hardware: "Zip fly, horn button", care: "Wash at 30°" },
+    colours: [
+      { name: "Khaki", swatch: "#a79981", front: { src: "/garments/men/tapered-khaki.webp", width: 295, height: 605 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "suede-low-top",
+    department: "men",
+    name: "Suede Court Trainer",
+    price: 220,
+    height: 12,
+    hung: false,
+    shoes: true,
+    sizes: ["40", "41", "42", "43", "44", "45"],
+    story: "Soft suede on a natural rubber cupsole.",
+    notes: { cloth: "Calf suede", lining: "Leather lining", hardware: "Waxed cotton laces", care: "Brush clean" },
+    colours: [
+      { name: "Tobacco", swatch: "#7b6151", front: { src: "/garments/men/suede-low-top.webp", width: 569, height: 312 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "desert-boot",
+    department: "men",
+    name: "Desert Boot",
+    price: 240,
+    height: 15,
+    hung: false,
+    shoes: true,
+    sizes: ["40", "41", "42", "43", "44", "45"],
+    story: "Two eyelets, crepe sole, made to walk in all day.",
+    notes: { cloth: "Calf suede", lining: "Unlined", hardware: "Crepe sole", care: "Brush clean" },
+    colours: [
+      { name: "Sand", swatch: "#a28b71", front: { src: "/garments/men/desert-boot.webp", width: 521, height: 378 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "smocked-dress",
+    department: "children",
+    name: "Smocked Dress",
+    price: 68,
+    height: 58,
+    hung: true,
+    story: "Hand smocking across the chest and a little round collar.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Periwinkle", swatch: "#9a9dc1", front: { src: "/garments/children/smocked-dress.webp", width: 568, height: 743 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "gauze-flutter-dress",
+    department: "children",
+    name: "Gauze Flutter Dress",
+    price: 58,
+    height: 56,
+    hung: true,
+    story: "Airy double gauze with flutter sleeves, for warm days.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Cloud", swatch: "#ede7e4", front: { src: "/garments/children/gauze-flutter-dress.webp", width: 527, height: 710 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "pointelle-cardigan",
+    department: "children",
+    name: "Pointelle Cardigan",
+    price: 52,
+    height: 46,
+    hung: true,
+    story: "Fine open knit with wooden buttons, light enough to layer.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Blush", swatch: "#e0b9b2", front: { src: "/garments/children/pointelle-cardigan.webp", width: 568, height: 590 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "chambray-pinafore",
+    department: "children",
+    name: "Chambray Pinafore",
+    price: 56,
+    height: 57,
+    hung: true,
+    story: "Soft chambray with a full skirt and straps that adjust as they grow.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Washed blue", swatch: "#9798b9", front: { src: "/garments/children/chambray-pinafore.webp", width: 519, height: 728 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "ruffle-collar-blouse",
+    department: "children",
+    name: "Ruffle Collar Blouse",
+    price: 48,
+    height: 51,
+    hung: true,
+    story: "A wide ruffled collar and puffed sleeves.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Lilac", swatch: "#b1a8c0", front: { src: "/garments/children/ruffle-collar-blouse.webp", width: 602, height: 653 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "broderie-top",
+    department: "children",
+    name: "Broderie Top",
+    price: 48,
+    height: 51,
+    hung: true,
+    story: "Broderie anglaise with frilled shoulders.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Cloud", swatch: "#eae4e0", front: { src: "/garments/children/broderie-top.webp", width: 630, height: 653 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "linen-pinafore",
+    department: "children",
+    name: "Linen Pinafore",
+    price: 54,
+    height: 56,
+    hung: true,
+    story: "Washed linen, button straps and two deep pockets.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Blush", swatch: "#e0b9b3", front: { src: "/garments/children/linen-pinafore.webp", width: 471, height: 720 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "pointelle-jumper",
+    department: "children",
+    name: "Pointelle Jumper",
+    price: 52,
+    height: 49,
+    hung: true,
+    story: "Open-stitch cotton knit with an easy round neck.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Periwinkle", swatch: "#a9aacc", front: { src: "/garments/children/pointelle-jumper.webp", width: 581, height: 632 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "frill-shoulder-dress",
+    department: "children",
+    name: "Frill Shoulder Dress",
+    price: 62,
+    height: 56,
+    hung: true,
+    story: "Pintucked cotton with frilled shoulders.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Cloud", swatch: "#e9e3e0", front: { src: "/garments/children/frill-shoulder-dress.webp", width: 597, height: 714 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "pocket-pinafore",
+    department: "children",
+    name: "Pocket Pinafore",
+    price: 54,
+    height: 56,
+    hung: true,
+    story: "Soft twill, frilled straps and pockets for small treasures.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Lilac", swatch: "#afa7bc", front: { src: "/garments/children/pocket-pinafore.webp", width: 508, height: 718 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "gingham-smock-dress",
+    department: "children",
+    name: "Gingham Smock Dress",
+    price: 60,
+    height: 56,
+    hung: true,
+    story: "Smocked gingham with short puff sleeves.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Blush check", swatch: "#debfb8", front: { src: "/garments/children/gingham-smock-dress.webp", width: 492, height: 715 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "quilted-vest",
+    department: "children",
+    name: "Quilted Vest",
+    price: 58,
+    height: 49,
+    hung: true,
+    story: "Lightly quilted with wooden buttons. Warm, never bulky.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Pale periwinkle", swatch: "#b3b1d0", front: { src: "/garments/children/quilted-vest.webp", width: 446, height: 632 } },
+    ],
+    tints: true,
+  },
+  {
+    id: "dungarees",
+    department: "children",
+    name: "Twill Dungarees",
+    price: 54,
+    height: 44,
+    hung: false,
+    story: "Washed twill, a bib pocket and turn-up cuffs.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Peach", swatch: "#e1b6a5", front: { src: "/garments/children/dungarees-peach.webp", width: 418, height: 583 } },
+      { name: "Rose", swatch: "#e09da0", front: { src: "/garments/children/dungarees-rose.webp", width: 418, height: 584 } },
+      { name: "Sage", swatch: "#9a9c87", front: { src: "/garments/children/dungarees-sage.webp", width: 418, height: 586 } },
+      { name: "Butter", swatch: "#dba14e", front: { src: "/garments/children/dungarees-butter.webp", width: 418, height: 584 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "knit-romper",
+    department: "children",
+    name: "Knit Romper",
+    price: 48,
+    height: 42,
+    hung: false,
+    story: "Soft knit with wooden shoulder buttons and snaps for easy changes.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Peach", swatch: "#e8b8a6", front: { src: "/garments/children/knit-romper-peach.webp", width: 406, height: 567 } },
+      { name: "Rose", swatch: "#e7aba6", front: { src: "/garments/children/knit-romper-rose.webp", width: 406, height: 566 } },
+      { name: "Sage", swatch: "#9d9f89", front: { src: "/garments/children/knit-romper-sage.webp", width: 406, height: 573 } },
+      { name: "Butter", swatch: "#e4ac5e", front: { src: "/garments/children/knit-romper-butter.webp", width: 405, height: 567 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "pocket-tee",
+    department: "children",
+    name: "Pocket Tee",
+    price: 28,
+    height: 38,
+    hung: false,
+    story: "Heavy jersey with a little chest pocket and ribbed cuffs.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Peach", swatch: "#e6b6a8", front: { src: "/garments/children/pocket-tee-peach.webp", width: 597, height: 461 } },
+      { name: "Rose", swatch: "#e6a5a7", front: { src: "/garments/children/pocket-tee-rose.webp", width: 598, height: 462 } },
+      { name: "Sage", swatch: "#999b87", front: { src: "/garments/children/pocket-tee-sage.webp", width: 598, height: 462 } },
+      { name: "Butter", swatch: "#e2a756", front: { src: "/garments/children/pocket-tee-butter.webp", width: 597, height: 460 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "button-cardigan",
+    department: "children",
+    name: "Button Cardigan",
+    price: 46,
+    height: 38,
+    hung: false,
+    story: "A chunky knit with wooden buttons, for cool mornings.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Peach", swatch: "#e2b19f", front: { src: "/garments/children/button-cardigan-peach.webp", width: 569, height: 465 } },
+      { name: "Rose", swatch: "#e09f9d", front: { src: "/garments/children/button-cardigan-rose.webp", width: 569, height: 468 } },
+      { name: "Sage", swatch: "#93947f", front: { src: "/garments/children/button-cardigan-sage.webp", width: 569, height: 470 } },
+      { name: "Butter", swatch: "#dca152", front: { src: "/garments/children/button-cardigan-butter.webp", width: 569, height: 469 } },
+    ],
+    tints: false,
+  },
+  {
+    id: "bucket-hat",
+    department: "children",
+    name: "Bucket Hat",
+    price: 24,
+    height: 20,
+    hung: false,
+    story: "Garment-dyed canvas with a soft brim that folds into any pocket.",
+    notes: { cloth: "Organic cotton", lining: "Unlined", hardware: "Wooden buttons", care: "Wash at 30°" },
+    colours: [
+      { name: "Peach", swatch: "#dfaf9d", front: { src: "/garments/children/bucket-hat-peach.webp", width: 459, height: 296 } },
+      { name: "Rose", swatch: "#de9a9a", front: { src: "/garments/children/bucket-hat-rose.webp", width: 458, height: 296 } },
+      { name: "Sage", swatch: "#949781", front: { src: "/garments/children/bucket-hat-sage.webp", width: 459, height: 296 } },
+      { name: "Butter", swatch: "#d89c42", front: { src: "/garments/children/bucket-hat-butter.webp", width: 459, height: 295 } },
+    ],
+    tints: false,
+  },
+];
+
+/** Colours made in the browser by tinting the first picture of a piece. */
+const tintOptions: { name: string; swatch: string; filter: string }[] = [
+  { name: "Moss", swatch: "#6f7d4f", filter: "grayscale(1) sepia(1) hue-rotate(45deg) saturate(1.1) brightness(0.74) contrast(1.1)" },
+  { name: "Clay", swatch: "#b0694a", filter: "grayscale(1) sepia(1) hue-rotate(-18deg) saturate(1.9) brightness(0.72) contrast(1.1)" },
+  { name: "Plum", swatch: "#7a5a78", filter: "grayscale(1) sepia(1) hue-rotate(255deg) saturate(1) brightness(0.72) contrast(1.1)" },
+];
+
+/** Every colour a piece can be chosen in: its real colours, then tinted ones if it takes them. */
+export function colourways(piece: Piece): Colourway[] {
+  if (!piece.tints) return piece.colours;
+  const base = piece.colours[0];
+  return [...piece.colours, ...tintOptions.map((tint) => ({ ...tint, front: base.front }))];
+}
+
+export function piecesIn(department: Department): Piece[] {
+  return pieces.filter((piece) => piece.department === department);
+}
+
+/** The pieces that hang on a department's stage: everything except shoes. */
+export function railPieces(department: Department): Piece[] {
+  return piecesIn(department).filter((piece) => !piece.shoes);
+}
+
+/** The sizes a piece comes in. */
+export function sizesFor(piece: Piece): string[] {
+  return piece.sizes ?? sizing[piece.department].sizes;
+}
+
+export function findPiece(id: string): Piece | undefined {
+  return pieces.find((piece) => piece.id === id);
+}
+
+/** Sizes and body measurements (centimetres) for each department. */
+export const sizing: Record<Department, { sizes: string[]; columns: string[]; rows: Record<string, number[]>; note: string }> = {
+  women: {
+    sizes: ["XS", "S", "M", "L", "XL"],
+    columns: ["Bust", "Waist", "Hip"],
+    rows: { XS: [80, 62, 88], S: [84, 66, 92], M: [88, 70, 96], L: [94, 76, 102], XL: [100, 82, 108] },
+    note: "Gowns are cut on the bias and give a little. Between sizes, take the smaller one.",
+  },
+  men: {
+    sizes: ["S", "M", "L", "XL"],
+    columns: ["Chest", "Waist", "Sleeve"],
+    rows: { S: [92, 78, 62], M: [100, 86, 64], L: [108, 94, 66], XL: [116, 102, 68] },
+    note: "A relaxed cut with room to layer. Between sizes, take the smaller one.",
+  },
+  children: {
+    sizes: ["2Y", "4Y", "6Y", "8Y"],
+    columns: ["Height", "Chest", "Waist"],
+    rows: { "2Y": [92, 53, 50], "4Y": [104, 56, 52], "6Y": [116, 60, 54], "8Y": [128, 64, 57] },
+    note: "Cut with room to grow. If they are between sizes, go up.",
+  },
+};
+
+export const departmentPath: Record<Department, string> = { women: "/", men: "/men", children: "/children" };
+
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+export function formatPrice(value: number): string {
+  return money.format(value);
+}
