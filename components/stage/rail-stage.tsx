@@ -45,9 +45,17 @@ const SOFT = "cubic-bezier(0.22, 0.61, 0.36, 1)";
 const SWAP_MS = 1300;
 const HOLD_MS = 3400;
 const USER_HOLD_MS = 6000;
-const NARROW = 820;
 /** The longest piece, in centimetres. Everything is sized so it fits. */
 const LONGEST = Math.max(...pieces.map((piece) => piece.height));
+const aspect = (piece: (typeof pieces)[number]) => piece.colours[0].front.width / piece.colours[0].front.height;
+/** Tallest piece on show in centimetres, counting the wire hanger drawn above pieces without their own. */
+const TALLEST = Math.max(...pieces.map((piece) => piece.height * (piece.hung ? 1 : 1 + aspect(piece) * 0.27)));
+/** Half the width of the widest piece, in centimetres. */
+const WIDEST_HALF = Math.max(...pieces.map((piece) => (aspect(piece) * piece.height) / 2));
+/** Room kept for previous / pause / next above the tag on phones, in pixels. */
+const PHONE_CONTROLS = 56;
+/** The smallest the tallest piece may be drawn on a phone before the stage grows taller instead, in pixels. */
+const PHONE_MIN_PIECE = 220;
 const two = (value: number) => String(value).padStart(2, "0");
 const wrap = (index: number) =>
   ((index % pieces.length) + pieces.length) % pieces.length;
@@ -64,35 +72,57 @@ type Geometry = {
   /** Centre line of the piece on show, and the top of its hook. */
   showX: number;
   showY: number;
+  /** On short phones the stage grows to this height so the piece is never hidden behind the tag. */
+  minHeight: number;
+  /** On phones, how far up from the stage's bottom the controls sit: just above the tag. */
+  controlsBottom: number;
 };
 
-function measure(width: number, height: number): Geometry {
-  const narrow = width < NARROW;
+/** Where the swing tag sits inside the stage, in stage pixels. */
+type TagBox = { top: number; left: number; height: number };
+
+function measure(width: number, height: number, tag: TagBox): Geometry {
+  // The screen's width decides, as in the CSS: the stage itself is narrower than the screen once the spine shows.
+  const narrow = window.matchMedia("(width < 48rem)").matches;
   if (narrow) {
     const railY = 76;
     const railScale = 108 / LONGEST;
     const showY = railY + 108 + 44;
+    // The piece fills the space between its hook and the controls above the tag.
+    const room = tag.top - PHONE_CONTROLS - 12 - showY;
     return {
       narrow,
       width,
       railScale,
       railY,
-      showScale: Math.max(1, (height - showY - 330) / LONGEST),
+      showScale: Math.max(1, room / TALLEST),
       showX: width / 2,
       showY,
+      minHeight: Math.ceil(showY + PHONE_MIN_PIECE + PHONE_CONTROLS + 12 + tag.height + 12),
+      controlsBottom: tag.height + 16,
     };
   }
   const unit = Math.min(width / 1440, height / 900);
   const railY = Math.round(44 * unit) + 8;
   const showY = railY + height * 0.08;
+  // Left of the tag there is a lane for the piece; it hangs in the middle of it, or at 37% on wide screens.
+  const lane = tag.left - 24;
+  const showX = Math.min(0.37 * width, lane / 2);
+  const fullHeight = (height - showY - height * 0.05) / TALLEST;
+  // The piece never sits behind the tag: either it is narrow enough to stay in the lane,
+  // or short enough to end above the tag, whichever lets it be bigger.
+  const fitsLane = (showX - 12) / WIDEST_HALF;
+  const endsAbove = (tag.top - 16 - showY) / TALLEST;
   return {
     narrow,
     width,
     railScale: (190 * unit) / LONGEST,
     railY,
-    showScale: (height - showY - height * 0.05) / LONGEST,
-    showX: 0.37 * width,
+    showScale: Math.min(fullHeight, Math.max(fitsLane, endsAbove)),
+    showX,
     showY,
+    minHeight: 0,
+    controlsBottom: 0,
   };
 }
 
@@ -147,14 +177,20 @@ export function RailStage() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     const update = () => {
-      if (stage.clientWidth === 0 || stage.clientHeight === 0) return;
-      const next = measure(stage.clientWidth, stage.clientHeight);
+      const tag = tagRef.current;
+      if (stage.clientWidth === 0 || stage.clientHeight === 0 || !tag) return;
+      const next = measure(stage.clientWidth, stage.clientHeight, {
+        top: tag.offsetTop,
+        left: tag.offsetLeft,
+        height: tag.offsetHeight,
+      });
       geometryRef.current = next;
       setGeometry(next);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
+    if (tagRef.current) observer.observe(tagRef.current);
     return () => observer.disconnect();
   }, []);
 
@@ -450,6 +486,7 @@ export function RailStage() {
           "relative isolate h-stage touch-pan-y overflow-hidden bg-background transition-opacity duration-700 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
           ready ? "opacity-100" : "opacity-0",
         )}
+        style={geometry?.minHeight ? { minHeight: geometry.minHeight } : undefined}
       >
         {/* The piece name, very large and pale, behind everything. */}
         {geometry ? (
@@ -561,7 +598,10 @@ export function RailStage() {
         ) : null}
 
         {/* Previous, pause and next. */}
-        <div className="absolute right-3 bottom-88 z-10 flex items-center md:right-auto md:bottom-8 md:left-8">
+        <div
+          className="absolute right-3 bottom-88 z-10 flex items-center md:right-auto md:bottom-8 md:left-8"
+          style={geometry?.narrow ? { bottom: geometry.controlsBottom } : undefined}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -622,7 +662,7 @@ export function RailStage() {
                   {piece.name}
                 </h1>
               </div>
-              <p className="overflow-hidden text-lg tabular-nums md:mt-2 md:text-xl">
+              <p className="shrink-0 overflow-hidden text-lg tabular-nums md:mt-2 md:text-xl">
                 <span ref={priceRef} className="block">
                   {formatPrice(piece.price)}
                 </span>

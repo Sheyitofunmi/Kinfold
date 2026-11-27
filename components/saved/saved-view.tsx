@@ -39,7 +39,7 @@ export function SavedView() {
         <p className={`${label} text-muted-foreground`} aria-live="polite">
           Set aside · {ready ? `${two(pieces.length)} ${pieces.length === 1 ? "piece" : "pieces"}` : "…"}
         </p>
-        <h1 className="font-heading text-7xl leading-none font-black tracking-tight uppercase font-stretch-150% md:text-9xl">
+        <h1 className="font-heading text-5xl leading-none font-black tracking-tight uppercase font-stretch-150% sm:text-7xl md:text-8xl lg:text-9xl">
           Saved
         </h1>
         <p className="max-w-md font-serif text-2xl font-light text-balance italic">

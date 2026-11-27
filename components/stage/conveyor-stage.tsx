@@ -60,22 +60,32 @@ type Geometry = {
   dragPerStep: number;
 };
 
-function measure(width: number, height: number): Geometry {
-  const narrow = width < 820;
+/**
+ * `infoTop` is where the info at the bottom starts, in stage pixels. The garments are sized so
+ * the one at the front (magnified a little by the perspective) ends above it.
+ */
+function measure(width: number, height: number, infoTop: number): Geometry {
+  // The screen's width decides, as in the CSS: the stage itself is narrower than the screen once the spine shows.
+  const narrow = window.matchMedia("(width < 48rem)").matches;
   const radiusX = width * (narrow ? 0.46 : 0.34);
+  const railY = height * (narrow ? 0.16 : 0.1);
+  const lift = radiusX * (narrow ? 0.14 : 0.1);
+  const roomy = (height * (narrow ? 0.3 : 0.42)) / LONGEST;
+  const fitsAbove = (infoTop - 20 - railY - lift) / (LONGEST * 1.3);
   return {
     radiusX,
     radiusZ: radiusX * (narrow ? 0.6 : 0.5),
-    lift: radiusX * (narrow ? 0.14 : 0.1),
+    lift,
     // The front garment is magnified by the perspective, so it is drawn a little small.
-    scale: (height * (narrow ? 0.3 : 0.42)) / LONGEST,
-    railY: height * (narrow ? 0.16 : 0.1),
+    scale: Math.max(0.6, Math.min(roomy, fitsAbove)),
+    railY,
     dragPerStep: Math.max(110, width * 0.22),
   };
 }
 
 export function ConveyorStage() {
   const stageRef = useRef<HTMLElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const [geometry, setGeometry] = useState<Geometry | null>(null);
   const measured = geometry !== null;
@@ -108,8 +118,9 @@ export function ConveyorStage() {
     const stage = stageRef.current;
     if (!stage) return;
     const update = () => {
-      if (stage.clientWidth === 0 || stage.clientHeight === 0) return;
-      const next = measure(stage.clientWidth, stage.clientHeight);
+      const info = infoRef.current;
+      if (stage.clientWidth === 0 || stage.clientHeight === 0 || !info) return;
+      const next = measure(stage.clientWidth, stage.clientHeight, info.offsetTop);
       geometryRef.current = next;
       setGeometry(next);
       kickRef.current();
@@ -117,6 +128,7 @@ export function ConveyorStage() {
     update();
     const observer = new ResizeObserver(update);
     observer.observe(stage);
+    if (infoRef.current) observer.observe(infoRef.current);
     return () => observer.disconnect();
   }, []);
 
@@ -430,16 +442,17 @@ export function ConveyorStage() {
 
         {/* The piece at the front. */}
         <div
-          className="absolute inset-x-gutter bottom-4 z-10 flex flex-col gap-3 md:inset-x-10 md:bottom-8 md:flex-row md:items-end md:justify-between"
+          ref={infoRef}
+          className="absolute inset-x-gutter bottom-4 z-10 flex flex-col gap-3 md:inset-x-10 md:bottom-8 lg:flex-row lg:items-end lg:justify-between"
           {...pause}
         >
-          <div>
+          <div className="min-w-0">
             <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase tabular-nums">
               No. {two(front + 1)} of {two(COUNT)} · {colourName}
             </p>
             <h1
               key={front}
-              className="mt-1 font-serif text-4xl leading-none font-light italic motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 md:text-6xl"
+              className="mt-1 font-serif text-4xl leading-none font-light italic motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 md:text-5xl lg:text-6xl"
             >
               {piece.name}
             </h1>

@@ -12,7 +12,7 @@ import { flyToBag } from "@/components/stage/rail-stage";
 import { Button } from "@/components/ui/button";
 import { addToBag, toggleSaved, useBag } from "@/lib/bag";
 import { pieceHref } from "@/lib/piece-page";
-import { colourways, departmentPath, formatPrice, piecesIn, sizesFor, sizing, type Piece } from "@/lib/catalog";
+import { chartFor, colourways, departmentPath, formatPrice, piecesIn, sizesFor, type Piece } from "@/lib/catalog";
 
 /*
   The product page for one piece, in any department:
@@ -30,7 +30,7 @@ const pill =
 const departmentName = { women: "Women", men: "Men", children: "Children" } as const;
 
 export function PieceView({ piece }: { piece: Piece }) {
-  const fit = sizing[piece.department];
+  const fit = chartFor(piece);
   const sizes = sizesFor(piece);
   const [size, setSize] = useState(sizes[Math.min(2, sizes.length - 1)]);
   const [colourIndex, setColourIndex] = useState(0);
@@ -62,15 +62,15 @@ export function PieceView({ piece }: { piece: Piece }) {
   return (
     <article>
       {/* 1. The piece, turning on its hanger. */}
-      <section className="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-hidden border-t border-foreground md:h-svh md:min-h-0 md:grid-cols-12 md:grid-rows-1 md:border-t-0">
+      <section className="relative grid min-h-svh grid-rows-[auto_1fr_auto] overflow-hidden border-t border-foreground lg:h-svh lg:min-h-0 lg:grid-cols-12 lg:grid-rows-1 lg:border-t-0">
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/3 overflow-hidden text-center font-heading text-8xl leading-none font-black whitespace-nowrap text-foreground/10 uppercase font-stretch-150% md:top-1/2 md:-translate-y-1/2 md:text-9xl lg:scale-150"
+          className="pointer-events-none absolute inset-x-0 top-1/3 overflow-hidden text-center font-heading text-8xl leading-none font-black whitespace-nowrap text-foreground/10 uppercase font-stretch-150% md:text-9xl lg:top-1/2 lg:-translate-y-1/2 xl:scale-150"
         >
           {last}
         </p>
 
-        <div className="relative z-10 flex flex-col justify-between gap-6 px-gutter pt-5 md:col-span-3 md:py-10 md:pl-10">
+        <div className="relative z-10 flex flex-col justify-between gap-6 px-gutter pt-5 md:px-10 md:pt-8 lg:col-span-4 lg:py-10 lg:pr-gutter xl:col-span-3">
           <Link
             href={departmentPath[piece.department]}
             className={`${label} inline-flex min-h-11 items-center gap-2 self-start rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
@@ -85,9 +85,9 @@ export function PieceView({ piece }: { piece: Piece }) {
             <h1 className="mt-3 font-serif text-5xl leading-none font-light text-balance italic md:text-6xl">
               {words.join(" ")} <span className="whitespace-nowrap">{last}</span>
             </h1>
-            <p className="mt-5 max-w-xs text-base text-muted-foreground md:text-lg">{piece.story}</p>
+            <p className="mt-5 max-w-xs text-base text-muted-foreground md:max-w-md md:text-lg lg:max-w-xs">{piece.story}</p>
           </div>
-          <div className="hidden items-center gap-4 md:flex">
+          <div className="hidden items-center gap-4 lg:flex">
             <p className={`${label} text-muted-foreground`}>
               {piece.back ? `Drag to turn it round · ${side === "front" ? "Front" : "Back"}` : "Drag the hanger to turn it"}
             </p>
@@ -100,8 +100,8 @@ export function PieceView({ piece }: { piece: Piece }) {
           </div>
         </div>
 
-        <div className="relative z-10 min-h-112 border-t border-foreground md:col-span-6 md:min-h-0 md:border-t-0">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 hidden border-t border-foreground md:block" />
+        <div className="relative z-10 min-h-112 border-t border-foreground md:min-h-136 lg:col-span-4 lg:min-h-0 lg:border-t-0 xl:col-span-6">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 hidden border-t border-foreground lg:block" />
           <Hanger3D
             key={piece.id}
             ref={hanger}
@@ -115,7 +115,7 @@ export function PieceView({ piece }: { piece: Piece }) {
               variant="outline"
               size="sm"
               onClick={() => hanger.current?.turnAround()}
-              className="absolute right-gutter bottom-3 md:hidden"
+              className="absolute right-gutter bottom-3 md:right-10 lg:hidden"
             >
               <RotateCcwIcon strokeWidth={1.5} />
               {side === "front" ? "See the back" : "See the front"}
@@ -123,7 +123,7 @@ export function PieceView({ piece }: { piece: Piece }) {
           ) : null}
         </div>
 
-        <div className="relative z-10 flex flex-col justify-end gap-5 px-gutter pt-2 pb-8 md:col-span-3 md:py-10 md:pr-10">
+        <div className="relative z-10 flex flex-col justify-end gap-5 px-gutter pt-2 pb-8 md:px-10 lg:col-span-4 lg:py-10 lg:pl-gutter xl:col-span-3">
           <p className="font-heading text-4xl font-black tracking-tight tabular-nums font-stretch-expanded">
             {formatPrice(piece.price)}
           </p>
@@ -188,8 +188,8 @@ export function PieceView({ piece }: { piece: Piece }) {
       </section>
 
       {/* 2. Look closer: the dark room. */}
-      <section aria-labelledby="closer-title" className="grid gap-10 bg-runway px-gutter py-section text-runway-foreground md:grid-cols-12 md:px-10">
-        <div className="md:col-span-4">
+      <section aria-labelledby="closer-title" className="grid gap-10 bg-runway px-gutter py-section text-runway-foreground md:px-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
           <p className={`${label} text-runway-foreground/60`}>02 · The cloth</p>
           <h2 id="closer-title" className="mt-3 font-serif text-5xl leading-none font-light italic md:text-6xl">
             Look closer
@@ -206,38 +206,39 @@ export function PieceView({ piece }: { piece: Piece }) {
             ))}
           </dl>
         </div>
-        <div className="h-112 pb-10 md:col-span-8 md:h-auto md:min-h-128">
+        <div className="h-112 pb-10 md:h-136 lg:col-span-8 lg:h-auto lg:min-h-128">
           <Loupe key={`${piece.id}-${colourIndex}`} picture={colour.front} filter={colour.filter} />
         </div>
       </section>
 
-      {/* 3. The fit (not for shoes, which use European sizes). */}
-      {piece.shoes ? null : (
+      {/* 3. The fit: the chart for this kind of piece (tops, trousers and skirts, children, shoes). */}
       <section aria-labelledby="fit-title" className="px-gutter py-section md:px-10">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
             <p className={`${label} text-muted-foreground`}>03 · The fit</p>
             <h2 id="fit-title" className="mt-3 font-serif text-5xl leading-none font-light italic md:text-6xl">
               Find your size
             </h2>
             <p className="mt-5 max-w-sm text-muted-foreground">{fit.note} Choose a row to pick your size.</p>
           </div>
-          <table className="w-full self-end text-left md:col-span-8">
-            <caption className="sr-only">Body measurements in centimetres for each size</caption>
+          <div className="self-end overflow-x-auto lg:col-span-8">
+          <table className="w-full min-w-md text-left">
+            <caption className="sr-only">{piece.shoes ? "Shoe sizes with UK and US equivalents and foot length" : "Body measurements for each size"}</caption>
             <thead>
               <tr className={`${label} text-muted-foreground`}>
                 <th scope="col" className="py-3 font-normal">
                   Size
                 </th>
                 {fit.columns.map((column) => (
-                  <th key={column} scope="col" className="py-3 font-normal">
-                    {column}
+                  <th key={`${column.name}-${column.unit ?? ""}`} scope="col" className="py-3 pr-4 font-normal">
+                    {column.name}
+                    {column.unit === "in" ? " (in)" : ""}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {fit.sizes.map((option) => (
+              {fit.rows.map(([option, values]) => (
                 <tr key={option} className={cn("border-t border-foreground/25 tabular-nums transition-colors", size === option && "bg-accent")}>
                   <th scope="row" className="py-1 font-normal">
                     <button
@@ -249,17 +250,19 @@ export function PieceView({ piece }: { piece: Piece }) {
                       {option}
                     </button>
                   </th>
-                  {fit.rows[option].map((value, index) => (
-                    <td key={fit.columns[index]}>{value} cm</td>
+                  {values.map((value, index) => (
+                    <td key={`${fit.columns[index].name}-${fit.columns[index].unit ?? ""}`} className="pr-4 whitespace-nowrap">
+                      {value}
+                      {fit.columns[index].unit === "cm" ? " cm" : ""}
+                    </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </section>
-
-      )}
 
       {/* 4. The rest of the department, edge-on. Each piece turns to face you. */}
       <section aria-labelledby="rail-title" className="overflow-hidden pb-section">

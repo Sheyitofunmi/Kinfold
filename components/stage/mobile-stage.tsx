@@ -64,7 +64,8 @@ type Geometry = {
 };
 
 function measure(width: number, height: number): Geometry {
-  const narrow = width < 820;
+  // The screen's width decides, as in the CSS: the stage itself is narrower than the screen once the spine shows.
+  const narrow = window.matchMedia("(width < 48rem)").matches;
   const radiusX = width * (narrow ? 0.44 : 0.3);
   return {
     narrow,

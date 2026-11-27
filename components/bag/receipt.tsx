@@ -230,15 +230,15 @@ export function Receipt() {
               {savings.map((saving) => (
                 <div
                   key={saving.id}
-                  className="flex items-baseline justify-between font-mono text-xs tracking-widest uppercase"
+                  className="flex items-baseline justify-between gap-3 font-mono text-xs tracking-widest uppercase"
                 >
                   <dt>Whole look · {saving.name}</dt>
-                  <dd className="tabular-nums">
+                  <dd className="shrink-0 whitespace-nowrap tabular-nums">
                     −{formatPrice(saving.amount)}
                   </dd>
                 </div>
               ))}
-              <div className="flex items-baseline justify-between gap-4 border-t border-dashed border-foreground pt-3 font-heading text-2xl font-black md:text-3xl tracking-tight font-stretch-expanded">
+              <div className="flex items-baseline justify-between gap-4 border-t border-dashed border-foreground pt-3 font-heading text-xl font-black sm:text-2xl md:text-3xl tracking-tight font-stretch-expanded">
                 <dt>Total</dt>
                 <dd
                   key={total}

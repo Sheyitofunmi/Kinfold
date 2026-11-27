@@ -28,7 +28,7 @@ export function DepartmentSwitch({
   return (
     <ul
       className={cn(
-        "flex items-center gap-5",
+        "flex items-center gap-4 sm:gap-5",
         vertical && "flex-col-reverse gap-6",
         className,
       )}

@@ -28,7 +28,7 @@ export function LooksView() {
     <div>
       <header className="flex min-h-96 flex-col justify-end gap-6 overflow-hidden px-gutter pt-16 pb-10 md:min-h-svh md:px-10 md:pb-16">
         <p className={`${label} text-muted-foreground`}>KINFOLD · {two(looks.length)} looks</p>
-        <h1 className="font-heading text-7xl leading-none font-black tracking-tight uppercase font-stretch-150% md:text-9xl">
+        <h1 className="font-heading text-5xl leading-none font-black tracking-tight uppercase font-stretch-150% sm:text-7xl md:text-8xl lg:text-9xl">
           Looks
         </h1>
         <p className="max-w-md font-serif text-2xl leading-snug font-light italic md:text-3xl">
@@ -75,10 +75,10 @@ function LookSection({ look, number }: { look: Look; number: number }) {
   return (
     <section
       aria-labelledby={titleId}
-      className="relative grid min-h-svh grid-rows-[auto_minmax(28rem,1fr)_auto] gap-6 overflow-hidden border-t border-foreground px-gutter py-10 md:grid-cols-12 md:grid-rows-1 md:gap-8 md:px-10"
+      className="relative grid min-h-svh grid-rows-[auto_minmax(28rem,1fr)_auto] gap-6 overflow-hidden border-t border-foreground px-gutter py-10 md:gap-8 md:px-10 lg:grid-cols-12 lg:grid-rows-1"
     >
       {/* The number and the name. */}
-      <div className="relative z-10 flex flex-col justify-between gap-4 md:col-span-3">
+      <div className="relative z-10 flex flex-col justify-between gap-4 lg:col-span-4 xl:col-span-3">
         <p aria-hidden="true" className="font-heading text-8xl leading-none font-black tabular-nums outline-type font-stretch-150% md:text-9xl">
           {two(number)}
         </p>
@@ -94,12 +94,12 @@ function LookSection({ look, number }: { look: Look; number: number }) {
       </div>
 
       {/* The outfit, dressed on an invisible body. */}
-      <div className="relative min-h-112 md:col-span-5 md:min-h-0">
+      <div className="relative min-h-112 md:min-h-144 lg:col-span-4 lg:min-h-0 xl:col-span-5">
         <Outfit items={items} hot={hot} onHot={setHot} id={outfitId} />
       </div>
 
       {/* The pieces, and the whole-look price. */}
-      <div className="relative z-10 flex flex-col justify-end gap-5 md:col-span-4">
+      <div className="relative z-10 flex flex-col justify-end gap-5 lg:col-span-4">
         <ol className="border-t border-foreground">
           {items.map((item, index) => {
             const pin = index + 1;
@@ -136,10 +136,10 @@ function LookSection({ look, number }: { look: Look; number: number }) {
                 <span className="min-w-0">
                   <Link
                     href={pieceHref(item.piece)}
-                    className="group inline-flex min-h-6 items-center gap-1 rounded-sm font-serif text-xl leading-tight font-light italic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="group rounded-sm font-serif text-xl leading-tight font-light wrap-break-word italic hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {item.piece.name}
-                    <ArrowUpRightIcon aria-hidden="true" className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.5} />
+                    <ArrowUpRightIcon aria-hidden="true" className="ml-1 inline size-3.5 align-baseline opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.5} />
                   </Link>
                   <span className={`${label} mt-1 block text-muted-foreground`}>
                     {item.colourway.name} · {formatPrice(item.piece.price)}

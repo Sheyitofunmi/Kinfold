@@ -30,6 +30,8 @@ export type Piece = {
   shoes?: boolean;
   /** Sizes for this piece when they differ from its department's (shoes). */
   sizes?: string[];
+  /** Trousers and skirts use the waist, hip and inside-leg chart instead of the department's. */
+  bottoms?: boolean;
   /** One line for the product page. */
   story: string;
   /** What it is made of, for the product page. */
@@ -238,6 +240,7 @@ export const pieces: Piece[] = [
     name: "Pleated Maxi Skirt",
     price: 460,
     height: 96,
+    bottoms: true,
     hung: false,
     story: "Knife pleats from waist to floor. Still when you stand, swinging when you turn.",
     notes: { cloth: "Pleated crepe", lining: "Half slip", hardware: "Side zip", care: "Hand wash cold, hang to dry" },
@@ -267,6 +270,7 @@ export const pieces: Piece[] = [
     name: "Satin Wide Trouser",
     price: 420,
     height: 104,
+    bottoms: true,
     hung: false,
     story: "Silk satin with deep front pleats. Wide and fluid, it moves a beat after you do.",
     notes: { cloth: "Silk satin, 22 momme", lining: "Unlined", hardware: "Hook and bar, side zip", care: "Dry clean only" },
@@ -452,6 +456,7 @@ export const pieces: Piece[] = [
     name: "Pleated Wool Trouser",
     price: 220,
     height: 104,
+    bottoms: true,
     hung: false,
     story: "Grey flannel with double pleats and a wide leg. Soft, warm, and it falls straight.",
     notes: { cloth: "Wool flannel", lining: "Pocketing in cotton", hardware: "Hook and bar, zip fly", care: "Dry clean only" },
@@ -466,6 +471,7 @@ export const pieces: Piece[] = [
     name: "Tapered Chino",
     price: 140,
     height: 100,
+    bottoms: true,
     hung: false,
     story: "Garment-dyed twill, soft from the first wear. Tapered to stop just above the shoe.",
     notes: { cloth: "Cotton twill, garment dyed", lining: "Pocketing in cotton", hardware: "Zip fly, horn button", care: "Wash at 30°" },
@@ -814,6 +820,61 @@ export const sizing: Record<Department, { sizes: string[]; columns: string[]; ro
     note: "Cut with room to grow. If they are between sizes, go up.",
   },
 };
+
+/** One column of a size chart. `cm` values are body measurements; others are size labels. */
+export type ChartColumn = { name: string; unit?: "cm" | "in" };
+
+/** A size chart: one row per size, values in the order of `columns`. */
+export type FitChart = { columns: ChartColumn[]; rows: [size: string, values: number[]][]; note: string };
+
+const BODY = "These are body measurements: measure yourself, not a garment you own.";
+
+const fitCharts = {
+  women: {
+    columns: [{ name: "UK" }, { name: "US" }, { name: "Bust", unit: "cm" }, { name: "Waist", unit: "cm" }, { name: "Hip", unit: "cm" }],
+    rows: [["XS", [6, 2, 80, 62, 88]], ["S", [8, 4, 84, 66, 92]], ["M", [10, 6, 88, 70, 96]], ["L", [12, 8, 94, 76, 102]], ["XL", [14, 10, 100, 82, 108]]],
+    note: `Gowns are cut on the bias and give a little. Between sizes, take the smaller one. ${BODY}`,
+  },
+  womenBottoms: {
+    columns: [{ name: "UK" }, { name: "US" }, { name: "Waist", unit: "cm" }, { name: "Hip", unit: "cm" }, { name: "Inside leg", unit: "cm" }],
+    rows: [["XS", [6, 2, 62, 88, 80]], ["S", [8, 4, 66, 92, 81]], ["M", [10, 6, 70, 96, 82]], ["L", [12, 8, 76, 102, 83]], ["XL", [14, 10, 82, 108, 84]]],
+    note: `Measure your inside leg from the top of the thigh to the floor, without shoes. ${BODY}`,
+  },
+  men: {
+    columns: [{ name: "Chest", unit: "cm" }, { name: "Neck", unit: "cm" }, { name: "Waist", unit: "cm" }, { name: "Sleeve", unit: "cm" }],
+    rows: [["S", [92, 37, 78, 62]], ["M", [100, 39, 86, 64]], ["L", [108, 41, 94, 66]], ["XL", [116, 43, 102, 68]]],
+    note: `A relaxed cut with room to layer. Between sizes, take the smaller one. ${BODY}`,
+  },
+  menBottoms: {
+    columns: [{ name: "Waist", unit: "in" }, { name: "Waist", unit: "cm" }, { name: "Hip", unit: "cm" }, { name: "Inside leg", unit: "cm" }],
+    rows: [["S", [30, 78, 96, 81]], ["M", [32, 86, 102, 82]], ["L", [34, 94, 108, 83]], ["XL", [36, 102, 114, 84]]],
+    note: `Measure your inside leg from the top of the thigh to the floor, without shoes. ${BODY}`,
+  },
+  children: {
+    columns: [{ name: "Height", unit: "cm" }, { name: "Chest", unit: "cm" }, { name: "Waist", unit: "cm" }],
+    rows: [["2Y", [92, 53, 50]], ["4Y", [104, 56, 52]], ["6Y", [116, 60, 54]], ["8Y", [128, 64, 57]]],
+    note: `Cut with room to grow. If they are between sizes, go up. ${BODY}`,
+  },
+  womenShoes: {
+    columns: [{ name: "UK" }, { name: "US" }, { name: "Foot length", unit: "cm" }],
+    rows: [["36", [3.5, 6, 22.5]], ["37", [4, 6.5, 23.2]], ["38", [5, 7.5, 23.8]], ["39", [6, 8.5, 24.5]], ["40", [6.5, 9, 25.2]], ["41", [7.5, 10, 25.8]]],
+    note: "Sizes are European. Stand on paper, mark your heel and longest toe, and measure between them.",
+  },
+  menShoes: {
+    columns: [{ name: "UK" }, { name: "US" }, { name: "Foot length", unit: "cm" }],
+    rows: [["40", [6.5, 7.5, 25.2]], ["41", [7, 8, 25.8]], ["42", [8, 9, 26.5]], ["43", [9, 10, 27.2]], ["44", [9.5, 10.5, 27.8]], ["45", [10.5, 11.5, 28.5]]],
+    note: "Sizes are European. Stand on paper, mark your heel and longest toe, and measure between them.",
+  },
+} satisfies Record<string, FitChart>;
+
+/** The size chart for a piece: shoes, trousers and skirts have their own. */
+export function chartFor(piece: Piece): FitChart {
+  if (piece.department === "children") return fitCharts.children;
+  const women = piece.department === "women";
+  if (piece.shoes) return women ? fitCharts.womenShoes : fitCharts.menShoes;
+  if (piece.bottoms) return women ? fitCharts.womenBottoms : fitCharts.menBottoms;
+  return women ? fitCharts.women : fitCharts.men;
+}
 
 export const departmentPath: Record<Department, string> = { women: "/", men: "/men", children: "/children" };
 
