@@ -53,7 +53,9 @@ if (turnstileSet.length === 1) {
 
 // 6. Anything starting with NEXT_PUBLIC_ is sent to the browser. Secrets must never use it.
 // This is a safety net that goes by name and by well-known key formats. Still review each one by hand.
-const secretName = /(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|API_?KEY|_SK(_|$)|AUTH|SIGNING)/;
+// AUTH only as a whole part of the name (AUTH_..., ..._AUTH), so Vercel's own public
+// NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_* variables do not trip it.
+const secretName = /(SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|API_?KEY|_SK(_|$)|(^|_)AUTH(_|$)|SIGNING)/;
 const secretValue = /^(sk_(live|test)_|rk_(live|test)_|ghp_|github_pat_|xox[abp]-|AKIA|-----BEGIN)/;
 for (const [name, raw] of Object.entries(process.env)) {
   if (!name.startsWith("NEXT_PUBLIC_")) continue;
