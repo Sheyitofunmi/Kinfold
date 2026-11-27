@@ -107,7 +107,7 @@ The idea came from a set of "hero recreation" prompts the owner collected (kept 
 | Copy voice | **Quiet and tactile** (chosen Nov 2026): one or two short, calm sentences about the cloth, its weight and how it moves; no hype, no exclamation marks, no "you deserve". Example: "Silk cut on the bias, so it follows the body and falls clean to the ankle." Write every new story line and note this way. |
 | Price level | **Premium, kept at today's level** (chosen Nov 2026): women's gowns $420–$1,160, coats and blazers $460–$980; men's shirts and knits $118–$168, tailoring and outerwear $210–$440, tees $48–$64; children's $24–$68. Keep new pieces inside these ranges and priced by cloth (silk and wool above cotton). |
 | Build | This Next.js starter (App Router, TypeScript strict, Tailwind v4, shadcn/ui, pnpm). |
-| Repo | A new **private** GitHub repo named `kinfold`, created by the owner and attached to the session. Not created yet at the time of writing; the project has been handed over as a zip. |
+| Repo | `github.com/Sheyitofunmi/Kinfold` (capital K). The owner also keeps a copy in her Documents/personal-project folder. **pnpm only**: do not commit a `package-lock.json` (one appeared after an `npm install` and was removed). |
 
 ## 4. Design system
 
@@ -198,7 +198,7 @@ Each item is a "big change": state a 5-line plan and get a go-ahead first. Ask o
 1. ~~Shop the look~~ — **done** (Nov 2026): a Looks page in the spine with six looks.
 2. ~~Department switch that re-dresses the stage~~ — **done** (Nov 2026), see section 6.
 3. ~~Receipt improvements~~ — **done** (Nov 2026): quantity steppers, prints up on phones.
-4. ~~Saved items, store footer, share images~~ — **done** (Nov 2026). **Deploy is waiting on the owner**: she creates the private GitHub repo `kinfold`, it is attached to the session and pushed (commits in her name only), then she imports it in Vercel and sets the variables in `DEPLOY.md` (`NEXT_PUBLIC_SITE_URL`, `APP_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
+4. ~~Saved items, store footer, share images~~ — **done** (Nov 2026). The repo is on GitHub and the README is written (with screenshots in `docs/screenshots/`; retake them if a stage changes). **Deploy is waiting on the owner**: she imports the repo in Vercel and sets the variables in `DEPLOY.md` (`NEXT_PUBLIC_SITE_URL`, `APP_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). After it is live, add the address to the README.
 5. ~~Edit the placeholder copy and prices~~ — **done** (Nov 2026): all 49 story lines approved; prices adjusted for women (6) and men (3); children's cloth, hardware and care notes rewritten (they had been one shared placeholder). Still placeholders: the measurement tables in `sizing`.
 6. **Before anything goes public:** ~~WebKit, tablet, axe and keyboard pass~~ — **done** (Nov 2026, see section 9). Still to do: a quick check on a real iPhone and with VoiceOver, and image licensing: the garment pictures come from the owner's own prompt sheets; confirm she has the right to publish them.
 

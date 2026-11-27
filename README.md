@@ -1,166 +1,111 @@
 # KINFOLD
 
-A clothing store for women, men and children, built on the Next.js starter described below. **Read `CLAUDE.md` first**: it holds the project brief, every decision made so far, what is built and what comes next. Image prompts are in `docs/image-prompts.md`.
+A concept clothing store for women, men and children, where every department is a different physical stage: a fitting-room rail, a dry cleaner's conveyor in the dark, and a nursery mobile that turns on its own.
+
+There are no models. The garments hang, swing, turn and fall onto their hooks, and the whole site is built around that.
+
+![Women: the fitting room](docs/screenshots/women.webp)
+
+> A concept and portfolio piece. Nothing is charged and nothing ships.
 
 ---
 
-# Starter
+## The three stages
 
-A Next.js starter for small websites: a home page, a contact form and a set of styled components, with security settings already in place.
+| Women: the fitting room | Men: the night shift | Children: the mobile |
+|---|---|---|
+| ![Women](docs/screenshots/women.webp) | ![Men](docs/screenshots/men.webp) | ![Children](docs/screenshots/children.webp) |
+| Sixteen pieces on a sideways-scrolling rail. Pick one and it flies off the rail in an arc onto a long hook, while the swing tag turns over to the new name and price. | A conveyor runs round an oval track. Drag to spin it: it coasts, then settles on a piece. The far garments dim and blur with depth. | Seventeen pieces on threads hang from a ring that drifts round by itself. Throw it to spin it faster; it slows back to a lazy turn. |
 
-It uses Next.js (App Router), TypeScript in strict mode, Tailwind CSS v4 and shadcn/ui.
+Switching department doesn't just load a page. The old stage slides away in a blur and the colours fade to night (for Men) or back to sage. Then the new stage builds itself: the rail draws across, the oval and the ring open out of a flat line, and the garments drop onto their hooks one after another.
 
-## Who it is for
+## More of the store
 
-Developers who want to start a marketing site or small product site without setting up the same things again: theme, layout, SEO, security headers, a protected contact form and a deploy checklist.
+| Product page | Looks | The bag |
+|---|---|---|
+| ![Product page](docs/screenshots/product.webp) | ![Looks](docs/screenshots/looks.webp) | ![Receipt](docs/screenshots/receipt.webp) |
+| The piece turns in real 3D on its hanger. Drag it round to see the back, look closer with a magnifying glass, and pick your size from the measurement table. | Six whole outfits. Each one dresses itself as it scrolls into view, with numbered pins for every piece and one button to add the whole look, 10% off. | The bag is a printed receipt that feeds out in stepped jerks, with a torn edge, quantity steppers, the whole-look saving and a barcode. |
 
-You should be comfortable with React and TypeScript. You do not need to know Tailwind v4 or shadcn/ui in depth.
+| Saved | On a phone |
+|---|---|
+| ![Saved](docs/screenshots/saved.webp) | ![Phone](docs/screenshots/phone.webp) |
+| Hearted pieces wait on a rail of their own, each with a paper tag. | Every stage works at 375px. On phones the receipt feeds up from the bottom of the screen, like paper from a till. |
 
-## What is included
+## How it is built
 
-- **Theme** in `app/globals.css`: colors, fonts, spacing and radius for light and dark mode. Components use these tokens only.
-- **Components**: Button, Input, Textarea, Select, Dialog, Dropdown menu, Tabs, Accordion, Card, Navbar with a mobile menu, Footer, and page sections (Hero, Pricing, Testimonials, FAQ, CTA banner).
-- **Pages**: home, contact, 404 and an error page.
-- **SEO**: page metadata helper, Open Graph tags, `sitemap.xml` and `robots.txt`.
-- **Contact form** with server-side checks, rate limiting, a honeypot, a signed form token and optional Cloudflare Turnstile. It does not send email yet; see "Before you launch".
-- **API error handling**: a wrapper that turns errors into consistent JSON.
-- **Security headers**, including a Content Security Policy with a fresh nonce on every request.
+- **Next.js 16** (App Router), **React 19**, **TypeScript** in strict mode, **Tailwind CSS v4**, **shadcn/ui** (Radix) for the dialog and form parts. No animation or 3D library: every effect is written by hand.
+- **Depth by hand.** The conveyor and the mobile work out each garment's position, size, stacking order, dimming and blur from its angle on the track, instead of using browser 3D, because 3D planes slice through each other when garments cross. Each garment still turns in its own 3D space.
+- **Physical motion.** Springs (critically damped for the conveyor, underdamped for a garment swinging back on its hanger), drag with release speed, coasting, and a gentle sway that follows the speed.
+- **View Transitions** carry the old stage out when you switch department; the **Web Animations API** builds the new one.
+- **Colourways.** Every real colour has its own picture. Mid-tone pieces also get three extra colours tinted in the browser.
+- **The bag** and the saved list are kept in the browser's local storage and checked when they load, so a damaged or old saved bag can't break the page.
+- **Share images.** Every department and every piece gets its own link-preview card, drawn with `next/og` while the site builds.
+- **Security** carried over from my [Next.js starter](https://github.com/Sheyitofunmi/nextjs-starter): a Content Security Policy with a fresh nonce on every request, security headers, and a contact form that is checked on the server, rate-limited and protected against bots.
 
-## Install and run
+### Accessibility
+
+- Every stage works with the keyboard: arrow keys move the rail, conveyor and mobile; every control has a visible focus ring and a tap target of at least 44px.
+- Screen readers get proper names for every control, and the bag reads out quantity changes.
+- With "reduce motion" turned on, autoplay, swings and transitions are switched off or replaced by a short fade.
+- Checked with axe on every page at desktop and phone size, and in WebKit (Safari's engine) at desktop, tablet and phone size.
+
+## Run it locally
 
 You need Node.js 22 or newer and pnpm 10.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill in NEXT_PUBLIC_SITE_URL
+cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL=http://localhost:3000
 pnpm dev
 ```
 
-Open http://localhost:3000. In development you can also see every component at `/components-preview`.
-
-Other commands:
+Then open http://localhost:3000.
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Runs the site locally with live reload. |
-| `pnpm check` | Checks environment variables, then runs lint and the type check. |
+| `pnpm dev` | Runs the site with live reload. |
+| `pnpm check` | Checks the environment variables, then runs lint and the type check. |
 | `pnpm build` | Builds for production. |
-| `pnpm start` | Runs the production build locally. |
+| `pnpm start` | Runs the production build. |
 
-## Folder structure
+## Where things are
 
 ```
-app/                     Pages and routes (Next.js App Router)
-  layout.tsx             Shell for every page: navbar, main, footer
-  page.tsx               Home page
-  contact/               Contact page and its server action
-  components-preview/    Every component and state (development only)
-  api/example/           Example API route (development only)
-  globals.css            Theme: colors, fonts, spacing, radius
-  sitemap.ts, robots.ts  SEO files
-components/
-  ui/                    Base components (Button, Input, Dialog...)
-  sections/              Page sections (Hero, Pricing, FAQ...)
-  navbar.tsx, footer.tsx Site header and footer
-  README.md              Usage examples for every component
-lib/
-  site.ts                Site name, URL, nav links, footer links, sitemap list
-  metadata.ts            createMetadata() for page titles and share tags
-  validation/            Zod schemas for user input
-  api/                   API error handling
-  rate-limit.ts          Rate limiter
-  ...                    Other server helpers (signing, Turnstile, logging)
-proxy.ts                 Sets the Content Security Policy on each request
-next.config.ts           Security headers for every response
-scripts/check-env.mjs    Environment check that runs before each build
-types/                   Shared TypeScript types
-public/                  Static files served as is
+app/                      Pages: / (Women), /men, /children, /looks, /saved, product pages
+components/stage/         The three stages and the department-switch arrival
+components/piece/         Product page: 3D hanger, magnifying glass, size table
+components/looks/         The outfits that dress themselves
+components/bag/           The receipt
+components/garment/       Draws any garment on its hanger at true relative length
+lib/catalog.ts            Every piece: name, price, story, cloth notes, colours, pictures
+lib/looks.ts              The six outfits
+lib/bag.ts                Bag and saved list
+lib/share-image.tsx       Link-preview cards
+public/garments/          The garment pictures (transparent WebP)
+docs/                     Tools, screenshots and the original reference prompts
 ```
 
-## How to add a page
-
-1. Create a folder in `app/` with a `page.tsx` file. The folder name is the URL. For example, `app/about/page.tsx` is `/about`.
-2. Add metadata with the helper:
-
-   ```tsx
-   import { createMetadata } from "@/lib/metadata";
-
-   export const metadata = createMetadata({
-     title: "About",
-     description: "Who we are.",
-     path: "/about",
-   });
-
-   export default function AboutPage() {
-     return (
-       <div className="mx-auto w-full max-w-page px-gutter py-section">
-         <h1 className="text-4xl font-semibold">About</h1>
-       </div>
-     );
-   }
-   ```
-
-3. Add the path to `publicRoutes` in `lib/site.ts` so it appears in the sitemap.
-4. To show it in the menu, add it to `navLinks` or `footerGroups` in `lib/site.ts`.
-
-Every page needs exactly one `h1`. If you use the `Hero` section, it renders the `h1` for you.
-
-## How to add a component
-
-First check whether shadcn/ui already has it:
-
-```bash
-pnpm dlx shadcn@latest add <name>
-```
-
-Then:
-
-1. **If the CLI asks to overwrite `button.tsx` or another existing file, answer no.** Those files are restyled and would lose their changes.
-2. If the CLI adds `@import "shadcn/tailwind.css"` to `app/globals.css`, delete that line. The same file is already copied to `app/shadcn.css`.
-3. Restyle the new file to match the others: theme tokens only (`bg-primary`, `text-muted-foreground`, `rounded-lg`), a 2px focus outline (`focus-visible:outline-2 focus-visible:outline-ring`), and no shadows.
-4. Add it to `/components-preview` and to `components/README.md`.
-
-If shadcn/ui has nothing that fits, build it in `components/ui` (base parts) or `components/sections` (page sections) using the same rules. Every component must work with a keyboard and a screen reader.
-
-Do not add npm packages without agreeing it first. See `CLAUDE.md` for the full project rules.
+`CLAUDE.md` holds the full project brief: every design decision, the design system and how each part works.
 
 ## Deploy
 
-The project is set up for Vercel. `DEPLOY.md` has the full steps and checklists. In short:
+The project is set up for Vercel. Import the repo, then add these environment variables:
 
-1. Push the project to GitHub and import it in Vercel.
-2. Set the environment variables listed in `DEPLOY.md`. A production build fails if a required one is missing.
-3. Deploy, then work through the "After you deploy" list in `DEPLOY.md`.
+| Variable | What it is |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | The site's address, with no slash at the end. |
+| `APP_SECRET` | A random string of at least 32 characters (`openssl rand -base64 32`). |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | From a free Upstash Redis database; the contact form's rate limit needs them. |
 
-On another host, set `CHECK_ENV_STRICT=1` and `TRUSTED_IP_HEADER` as well.
+`DEPLOY.md` has the full checklist.
 
-## Before you launch
+## Credits
 
-- Wire up email in `lib/send-message.ts`. Until then, the contact form accepts messages and throws them away.
-- Change the site name and description in `lib/site.ts`, and replace the home page text.
-- Delete `app/components-preview` and `app/api/example` once you no longer need them.
-- Add a share image to `public/` and pass it to `createMetadata({ image: "/og.png" })`.
+- Fonts: [Anybody](https://fonts.google.com/specimen/Anybody), [Fraunces](https://fonts.google.com/specimen/Fraunces), [Geist and Geist Mono](https://vercel.com/font), all under the SIL Open Font Licence.
+- Icons: [Lucide](https://lucide.dev).
+- Garment pictures: cut out from design reference sheets for this concept. KINFOLD is not a real shop, and no other brand is shown.
 
-## Security notes
+## Author
 
-What is in place:
-
-- **No secrets in code.** All keys come from environment variables. Only names starting with `NEXT_PUBLIC_` reach the browser, and the build fails if one of them looks like a secret.
-- **Headers**: a Content Security Policy with a per-request nonce (`proxy.ts`), plus HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` (`next.config.ts`).
-- **Contact form**: every field is checked and cleaned on the server with zod. It has a per-visitor and site-wide rate limit, a honeypot field, a signed form token that blocks forged and instant posts, and Cloudflare Turnstile when its keys are set.
-- **API routes**: `withErrorHandling` and `parseJsonBody` in `lib/api/handler.ts` check content type, body size and shape, and never send internal error details to the caller.
-- **Logs**: errors are logged by name and message only.
-- **Dependencies**: versions are pinned, and `pnpm audit` was clean when this was written.
-
-What you need to know:
-
-- **There is no login.** If you add private pages, API routes or Server Actions, each one must check the user's session itself. Do not rely on `proxy.ts` alone.
-- **Rate limiting** needs the Upstash variables on Vercel. Without them, each server instance counts on its own.
-- **Visitor IPs** are trusted only on Vercel, or from the header named in `TRUSTED_IP_HEADER`. Only name a header your proxy sets itself.
-- **Every page renders per request**, because the CSP nonce changes each time. Pages are not cached at the edge.
-- **Styles still allow inline CSS** (`'unsafe-inline'` in `style-src`). The UI parts need it. Injected CSS cannot run code.
-- **Third-party scripts or images** (analytics, embeds, fonts from a CDN) are blocked until you add their origin to the CSP in `proxy.ts`.
-- **HSTS** is set without `includeSubDomains`. Add it once every subdomain works on https.
-- When you build an HTML email, escape visitor text with `escapeHtml` from `lib/escape-html.ts`, and never use the visitor's address as the sender.
-
-To report a security problem in a site built from this starter, contact its owner directly rather than opening a public issue.
+Designed and built by **Seyi Ajewole**, frontend developer.
+[Portfolio](https://seyidev.com) · [LinkedIn](https://www.linkedin.com/in/ajewole-seyi/) · [GitHub](https://github.com/Sheyitofunmi)
