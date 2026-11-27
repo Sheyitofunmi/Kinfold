@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "cn";
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronDownIcon } from "lucide-react";
 
 import { pictureStyle } from "@/components/garment/garment";
 import { Outfit } from "@/components/looks/outfit";
@@ -147,19 +147,22 @@ function LookSection({ look, number }: { look: Look; number: number }) {
                 </span>
                 <label className="flex flex-col items-end gap-1">
                   <span className="sr-only">Size for {item.piece.name}</span>
-                  <select
-                    value={sizes[index]}
-                    onChange={(event) =>
-                      setSizes((current) => current.map((value, at) => (at === index ? event.target.value : value)))
-                    }
-                    className="h-11 cursor-pointer rounded-full border border-foreground/30 bg-transparent px-3 text-sm transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {options.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
+                  <span className="relative inline-flex">
+                    <select
+                      value={sizes[index]}
+                      onChange={(event) =>
+                        setSizes((current) => current.map((value, at) => (at === index ? event.target.value : value)))
+                      }
+                      className="h-11 min-w-18 cursor-pointer appearance-none rounded-full border border-foreground/30 bg-transparent pr-9 pl-4 text-sm tabular-nums transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3.5 size-3.5 -translate-y-1/2" strokeWidth={1.5} />
+                  </span>
                 </label>
               </li>
             );

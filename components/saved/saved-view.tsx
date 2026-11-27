@@ -3,7 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { cn } from "cn";
-import { HeartIcon } from "lucide-react";
+import { ChevronDownIcon, HeartIcon } from "lucide-react";
 
 import { EmptyHanger, Garment } from "@/components/garment/garment";
 import { flyToBag } from "@/components/stage/rail-stage";
@@ -125,20 +125,23 @@ function SavedPiece({ piece, index }: { piece: Piece; index: number }) {
         <div className="flex items-center gap-2">
           <label className="shrink-0">
             <span className="sr-only">Size for {piece.name}</span>
-            <select
-              value={size}
-              onChange={(event) => {
-                setSize(event.target.value);
-                setAdded(false);
-              }}
-              className="h-11 cursor-pointer rounded-full border border-foreground/30 bg-transparent px-3 text-sm transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {sizes.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <span className="relative inline-flex">
+              <select
+                value={size}
+                onChange={(event) => {
+                  setSize(event.target.value);
+                  setAdded(false);
+                }}
+                className="h-11 min-w-18 cursor-pointer appearance-none rounded-full border border-foreground/30 bg-transparent pr-9 pl-4 text-sm tabular-nums transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {sizes.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+              <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3.5 size-3.5 -translate-y-1/2" strokeWidth={1.5} />
+            </span>
           </label>
           <Button onClick={add} className="min-w-0 flex-1">
             {added ? "In your bag" : "Add to bag"}
