@@ -1,5 +1,7 @@
 import { MobileStage } from "@/components/stage/mobile-stage";
+import { railPieces } from "@/lib/catalog";
 import { createMetadata } from "@/lib/metadata";
+import { preloadPictures } from "@/lib/preload";
 
 export const metadata = createMetadata({
   title: "Children",
@@ -8,5 +10,6 @@ export const metadata = createMetadata({
 });
 
 export default function ChildrenPage() {
+  preloadPictures(railPieces("children"), 6);
   return <MobileStage />;
 }
