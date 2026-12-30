@@ -14,6 +14,9 @@ importers:
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
+      clothsy-ai:
+        specifier: 0.1.1
+        version: 0.1.1(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       cn:
         specifier: 0.5.2
         version: 0.5.2
@@ -1557,6 +1560,18 @@ packages:
 
   client-only@0.0.1:
     resolution: {integrity: sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==}
+
+  clothsy-ai@0.1.1:
+    resolution: {integrity: sha512-SWogQ9bPT51p7f4APIqoEojDKTj/esLShbIc9G1At09NtX6BBHgp8XLXo4RnQICRwxf3r/fS82dse6038VESxw==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      next: '>=14'
+      react: '>=18'
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react:
+        optional: true
 
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
@@ -4297,6 +4312,11 @@ snapshots:
       clsx: 2.1.1
 
   client-only@0.0.1: {}
+
+  clothsy-ai@0.1.1(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0):
+    optionalDependencies:
+      next: 16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react: 19.3.0
 
   clsx@2.1.1: {}
 
