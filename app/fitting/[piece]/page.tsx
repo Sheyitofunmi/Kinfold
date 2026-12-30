@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { FittingRoom } from "@/components/piece/fitting-room";
 import { fittingMode } from "@/lib/fitting/clothsy";
+import { readerOn } from "@/lib/fitting/notes";
 import { fittingCandidate, fittingPictures } from "@/lib/fitting/pieces";
 import { createMetadata } from "@/lib/metadata";
 
@@ -26,5 +27,5 @@ export default async function FittingPage({ params }: PageProps<"/fitting/[piece
   if (!piece || mode === "off") notFound();
   if (mode === "live" && !fittingPictures[piece.id]) notFound();
 
-  return <FittingRoom piece={piece} mode={mode} />;
+  return <FittingRoom piece={piece} mode={mode} reader={readerOn()} />;
 }

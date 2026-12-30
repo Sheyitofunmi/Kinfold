@@ -26,7 +26,7 @@ import { pieceHref } from "@/lib/piece-page";
 type Mode = "live" | "practice";
 type Zone = { id: string; name: string; word: string; /** Where the chalk rests, as a share of the mirror's height. */ at: number; note: string };
 type Photo = { blob: Blob; url: string; check: "ready" | "wide" | "small" };
-type Result = { url: string; mode: Mode };
+type Result = { url: string; mode: Mode; zones: Zone[]; /** True when the notes were written from this picture by the reader. */ read: boolean };
 
 /*
   Practice notes describe the room, never the visitor: no try-on was made, so there is nothing
@@ -38,6 +38,39 @@ const practiceZones: Zone[] = [
   { id: "body", name: "Body", word: "Body", at: 46, note: "Here it says how the cloth falls from chest to waist: close, or with room." },
   { id: "hem", name: "Hem", word: "Hem", at: 86, note: "Here it says where the piece ends on you: hip, knee, calf or ankle." },
 ];
+
+const parts = {
+  neck: { name: "Neckline", word: "Neck", at: 20 },
+  sleeve: { name: "Shoulder and sleeve", word: "Sleeve", at: 31 },
+  body: { name: "Body", word: "Body", at: 46 },
+  hem: { name: "Hem", word: "Hem", at: 86 },
+} as const;
+const isPart = (value: unknown): value is keyof typeof parts => typeof value === "string" && value in parts;
+
+/** Stand-in notes for a live try-on whose notes could not be written. */
+const unwrittenZones: Zone[] = practiceZones.map((zone) => ({ ...zone, note: "This note could not be written this time." }));
+
+/** The reader's notes, sent beside the picture. Anything that is not exactly four well-formed notes is ignored. */
+function readNotes(header: string | null): Zone[] | null {
+  if (!header) return null;
+  try {
+    const bytes = Uint8Array.from(atob(header.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
+    const data: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(data) || data.length !== 4) return null;
+
+    const list: unknown[] = data;
+    const zones: Zone[] = [];
+    for (const item of list) {
+      if (typeof item !== "object" || item === null || !("id" in item) || !("at" in item) || !("note" in item)) return null;
+      const { id, at, note } = item;
+      if (!isPart(id) || typeof at !== "number" || typeof note !== "string") return null;
+      zones.push({ id, name: parts[id].name, word: parts[id].word, at: Math.min(94, Math.max(6, at)), note });
+    }
+    return zones;
+  } catch {
+    return null;
+  }
+}
 
 /** The longest side sent for a try-on. Bigger photos are scaled down in the browser first. */
 const LONG_SIDE = 1600;
@@ -102,7 +135,7 @@ function Mirror({ src, alt, chip, children }: { src?: string; alt: string; chip?
   );
 }
 
-export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
+export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode; /** Whether an AI reader writes the notes. */ reader: boolean }) {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [adult, setAdult] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -121,7 +154,7 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
   const colour = piece.colours[0].name;
   const ticketNumber = String(piecesIn(piece.department).findIndex((item) => item.id === piece.id) + 1).padStart(4, "0");
   const home = pieceHref(piece);
-  const zones = practiceZones;
+  const zones = result?.zones ?? practiceZones;
   const current = zones.find((item) => item.id === zone) ?? zones[0];
   const number = two(zones.indexOf(current) + 1);
 
@@ -176,8 +209,10 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
 
       const url = URL.createObjectURL(await response.blob());
       urls.current.add(url);
-      setZone(zones[0].id);
-      setResult({ url, mode: response.headers.get("X-Fitting-Mode") === "live" ? "live" : "practice" });
+      const made: Mode = response.headers.get("X-Fitting-Mode") === "live" ? "live" : "practice";
+      const notes = readNotes(response.headers.get("X-Fitting-Notes"));
+      setZone(practiceZones[0].id);
+      setResult({ url, mode: made, zones: notes ?? (made === "live" ? unwrittenZones : practiceZones), read: notes !== null });
     } catch {
       setError(unreachable);
     } finally {
@@ -210,18 +245,19 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
     setResult(null);
   };
 
-  const ticketRows =
+  const readerLine = " Groq's AI reads the picture to write the notes.";
+  const consentLine =
     mode === "live"
-      ? [
-          ["Your photo", "Clothsy, 90 days"],
-          ["Live try-ons", "2 each visitor"],
-          ["The picture", "Made with AI"],
-        ]
-      : [
-          ["Your photo", "Not kept"],
-          ["This run", "Practice"],
-          ["The picture", "Your own photo"],
-        ];
+      ? `This is a photo of me. I agree to Clothsy AI making one try-on picture from it, keeping both for up to 90 days and using them to improve its AI.${reader ? readerLine : ""}`
+      : reader
+        ? "This is a photo of me. I agree to Groq's AI reading it to write the notes for this practice fitting."
+        : "This is a photo of me, and I agree to it being used for this practice fitting.";
+  const ticketRows = [
+    mode === "live" ? ["Your photo", "Clothsy, 90 days"] : ["Your photo", reader ? "Read by AI, not kept here" : "Not kept"],
+    mode === "live" ? ["Live try-ons", "2 each visitor"] : ["This run", "Practice"],
+    mode === "live" ? ["The picture", "Made with AI"] : ["The picture", "Your own photo"],
+    ...(reader ? [["The notes", "Written by AI"]] : []),
+  ];
 
   return (
     <div ref={room} className="relative isolate scroll-mt-header overflow-hidden px-gutter pt-5 pb-section md:scroll-mt-0 md:px-10 md:pt-8">
@@ -319,10 +355,13 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
               </TabsContent>
             ))}
 
+            {result.read ? <p className={`${label} text-muted-foreground`}>Written by AI from the picture</p> : null}
+
             {result.mode === "practice" ? (
               <p className="border-l border-foreground pl-4 text-sm text-muted-foreground">
-                Practice run. No try-on was made, so the glass shows your own photo and the notes explain what a live
-                fitting will tell you.
+                {result.read
+                  ? "Practice run. No try-on was made, so the glass shows your own photo and the notes describe what you are wearing in it."
+                  : "Practice run. No try-on was made, so the glass shows your own photo and the notes explain what a live fitting will tell you."}
               </p>
             ) : null}
 
@@ -437,11 +476,7 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
                     }}
                     className="mt-0.5 size-5 shrink-0 accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   />
-                  <span>
-                    {mode === "live"
-                      ? "This is a photo of me. I agree to Clothsy AI making one try-on picture from it, keeping both for up to 90 days and using them to improve its AI."
-                      : "This is a photo of me, and I agree to it being used for this practice fitting."}
-                  </span>
+                  <span>{consentLine}</span>
                 </label>
               </div>
               <dl className={`${label} mt-5 grid grid-cols-2 gap-y-1`}>

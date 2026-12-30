@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError } from "@/lib/api/errors";
 import { withErrorHandling } from "@/lib/api/handler";
 import { fittingMode, garmentReady, photoType, tryOn, type FittingMode, type Photo } from "@/lib/fitting/clothsy";
+import { checkPhoto, fitNotes, readerOn, type FitNote } from "@/lib/fitting/notes";
 import { fittingCandidate, fittingPictures } from "@/lib/fitting/pieces";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -14,6 +15,7 @@ import { getClientIp, rateLimit } from "@/lib/rate-limit";
     consent  "yes"  (it is their photo and they agree to the try-on)
   Answers with the picture itself. The X-Fitting-Mode header says whether it is a real try-on
   ("live") or the visitor's own photo handed back ("practice").
+  When the reader is on, X-Fitting-Notes carries four notes on how the garment sits (JSON, base64url).
 
   GET /api/fitting?piece=id — whether that piece can be tried on right now: { "open": true }.
   The product page asks this before it shows the First fitting button.
@@ -93,10 +95,11 @@ function dailyCap(): number {
   return Number.isInteger(value) && value >= 0 ? value : DEFAULT_DAILY_CAP;
 }
 
-function picture(photo: Photo, mode: Exclude<FittingMode, "off">): Response {
-  return new Response(Buffer.from(photo.bytes), {
-    headers: { "Content-Type": photo.contentType, "Cache-Control": "no-store", "X-Fitting-Mode": mode },
-  });
+function picture(photo: Photo, mode: Exclude<FittingMode, "off">, notes: FitNote[] | null): Response {
+  const headers: Record<string, string> = { "Content-Type": photo.contentType, "Cache-Control": "no-store", "X-Fitting-Mode": mode };
+  // Headers carry plain ASCII only, and the notes may not be.
+  if (notes) headers["X-Fitting-Notes"] = Buffer.from(JSON.stringify(notes)).toString("base64url");
+  return new Response(Buffer.from(photo.bytes), { headers });
 }
 
 export const POST = withErrorHandling(async (request) => {
@@ -125,11 +128,23 @@ export const POST = withErrorHandling(async (request) => {
 
   const photo = await readPhoto(form.get("photo"));
 
-  // Practice: nothing leaves this server and nothing is stored. The photo goes straight back.
-  if (mode === "practice") return picture(photo, "practice");
+  // Practice: no try-on is made and nothing is stored. The photo goes straight back. With the
+  // reader on, it is first asked to describe what the visitor is already wearing.
+  if (mode === "practice") {
+    if (!readerOn()) return picture(photo, "practice", null);
+    await limit("fitting:notes:all", { limit: 60, windowMs: DAY }, "The fitting room is full for today. Come back tomorrow.");
+    return picture(photo, "practice", await fitNotes(photo, "their own clothes, whatever is in the photo"));
+  }
 
   const garment = fittingPictures[piece.id];
   if (!garment) throw new ApiError("not_found", "That piece is not in the fitting room.");
+
+  // Look at the photo before a try-on is spent on it. A photo that is turned away costs the visitor nothing.
+  if (readerOn()) {
+    await limit("fitting:notes:all", { limit: 60, windowMs: DAY }, "The fitting room is full for today. Come back tomorrow.");
+    const verdict = await checkPhoto(photo);
+    if (!verdict.ok) throw new ApiError("validation_error", verdict.reason);
+  }
 
   await limit(
     `fitting:live:${visitor}`,
@@ -138,7 +153,8 @@ export const POST = withErrorHandling(async (request) => {
   );
   await limit("fitting:live:all", { limit: dailyCap(), windowMs: DAY }, "The fitting room is full for today. Come back tomorrow.");
 
-  return picture(await tryOn(photo, garment), "live");
+  const result = await tryOn(photo, garment);
+  return picture(result, "live", await fitNotes(result, garment.title));
 });
 
 export const GET = withErrorHandling(async (request) => {
