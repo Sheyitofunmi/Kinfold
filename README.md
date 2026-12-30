@@ -84,10 +84,8 @@ lib/looks.ts              The six outfits
 lib/bag.ts                Bag and saved list
 lib/share-image.tsx       Link-preview cards
 public/garments/          The garment pictures (transparent WebP)
-docs/                     Tools, screenshots and the original reference prompts
+docs/                     Tools and screenshots
 ```
-
-`CLAUDE.md` holds the full project brief: every design decision, the design system and how each part works.
 
 ## Deploy
 
