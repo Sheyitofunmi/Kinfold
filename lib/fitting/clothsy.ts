@@ -1,6 +1,6 @@
 import "server-only";
 
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import Clothsy, { ClothsyError } from "clothsy-ai";
@@ -37,11 +37,22 @@ export function photoType(bytes: Uint8Array): Photo["contentType"] | null {
 }
 
 const MAX_RESULT_BYTES = 8_000_000;
-const busy = "The fitting room is busy just now. Try our sample, or come back in a minute.";
+const busy = "The fitting room is busy just now. Come back in a minute.";
+
+const garmentPath = (picture: FittingPicture) => join(process.cwd(), "assets", "fitting", picture.file);
+
+/** Whether the garment's picture is really on this server. The room only opens for pieces that are. */
+export async function garmentReady(picture: FittingPicture): Promise<boolean> {
+  try {
+    await access(garmentPath(picture));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 async function garmentPhoto(picture: FittingPicture): Promise<Photo> {
-  const bytes = await readFile(join(process.cwd(), "assets", "fitting", picture.file));
-  return { bytes, contentType: picture.contentType };
+  return { bytes: await readFile(garmentPath(picture)), contentType: picture.contentType };
 }
 
 /** The finished picture is fetched here and passed on, so the page only ever loads images from this site. */

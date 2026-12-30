@@ -114,6 +114,7 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
 
   const fileInput = useRef<HTMLInputElement>(null);
   const glassTitle = useRef<HTMLHeadingElement>(null);
+  const room = useRef<HTMLDivElement>(null);
   const urls = useRef(new Set<string>());
   const canSpeak = useSyncExternalStore(subscribeNever, () => "speechSynthesis" in window, () => false);
 
@@ -134,8 +135,11 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
   }, []);
 
   // When the glass is ready, move to it, so keyboard and screen reader users land on the result.
+  // The page itself goes back to the top of the room, so the mirror is the first thing seen.
   useEffect(() => {
-    if (result) glassTitle.current?.focus();
+    if (!result) return;
+    glassTitle.current?.focus({ preventScroll: true });
+    room.current?.scrollIntoView({ block: "start" });
   }, [result]);
 
   const choose = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -220,7 +224,7 @@ export function FittingRoom({ piece, mode }: { piece: Piece; mode: Mode }) {
         ];
 
   return (
-    <div className="relative isolate overflow-hidden px-gutter pt-5 pb-section md:px-10 md:pt-8">
+    <div ref={room} className="relative isolate scroll-mt-header overflow-hidden px-gutter pt-5 pb-section md:scroll-mt-0 md:px-10 md:pt-8">
       <div className="flex items-center justify-between gap-4">
         <p className={`${label} text-muted-foreground`}>
           First fitting · {piece.name} · {colour}

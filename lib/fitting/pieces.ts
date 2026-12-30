@@ -4,8 +4,9 @@ import { findPiece, type Piece } from "@/lib/catalog";
   First fitting: which pieces can be tried on.
 
   A live try-on sends the garment's picture to Clothsy AI, so a piece is listed here only once
-  it has a picture we are sure we may publish. The file lives in assets/fitting/.
-  The list is empty until those pictures arrive. Practice mode needs no garment picture.
+  it has a picture for that. The files live in assets/fitting/: the shop's own garment picture
+  (chosen by the owner, Dec 2026), set on plain white at about 1600px, as the engine asks.
+  Practice mode needs no garment picture.
 */
 
 export type FittingPicture = {
@@ -16,7 +17,14 @@ export type FittingPicture = {
   title: string;
 };
 
-export const fittingPictures: Record<string, FittingPicture> = {};
+export const fittingPictures: Record<string, FittingPicture> = {
+  "sage-pleated-gown": { file: "sage-pleated-gown.jpg", contentType: "image/jpeg", title: "Sage green pleated chiffon gown, sleeveless, floor length" },
+  "billow-blouse": { file: "billow-blouse.jpg", contentType: "image/jpeg", title: "Shell pink satin blouse with long billow sleeves" },
+  "satin-wrap-dress": { file: "satin-wrap-dress.jpg", contentType: "image/jpeg", title: "Champagne satin wrap coat-dress with a tie belt, calf length" },
+  "powder-long-coat": { file: "powder-long-coat.jpg", contentType: "image/jpeg", title: "Powder blue long wool coat, single-breasted, calf length" },
+  "linen-camp-shirt": { file: "linen-camp-shirt.jpg", contentType: "image/jpeg", title: "Sage green short-sleeved linen camp shirt with an open collar" },
+  "poplin-stripe-shirt": { file: "poplin-stripe-shirt.jpg", contentType: "image/jpeg", title: "Sky blue striped long-sleeved cotton poplin shirt" },
+};
 
 /** A piece that may enter the fitting room at all: adults' clothes only, never shoes. */
 export function fittingCandidate(id: string): Piece | undefined {

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ApiError } from "@/lib/api/errors";
 import { withErrorHandling } from "@/lib/api/handler";
-import { fittingMode, photoType, tryOn, type FittingMode, type Photo } from "@/lib/fitting/clothsy";
+import { fittingMode, garmentReady, photoType, tryOn, type FittingMode, type Photo } from "@/lib/fitting/clothsy";
 import { fittingCandidate, fittingPictures } from "@/lib/fitting/pieces";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -131,13 +131,12 @@ export const POST = withErrorHandling(async (request) => {
   const garment = fittingPictures[piece.id];
   if (!garment) throw new ApiError("not_found", "That piece is not in the fitting room.");
 
-  const useSample = "Our sample shows the same piece and costs nothing.";
   await limit(
     `fitting:live:${visitor}`,
     { limit: TRIES_PER_VISITOR, windowMs: DAY },
-    `You have had your ${TRIES_PER_VISITOR} try-ons for today. ${useSample}`,
+    `You have had your ${TRIES_PER_VISITOR} try-ons for today. Come back tomorrow.`,
   );
-  await limit("fitting:live:all", { limit: dailyCap(), windowMs: DAY }, `The fitting room is full for today. ${useSample}`);
+  await limit("fitting:live:all", { limit: dailyCap(), windowMs: DAY }, "The fitting room is full for today. Come back tomorrow.");
 
   return picture(await tryOn(photo, garment), "live");
 });
@@ -146,7 +145,8 @@ export const GET = withErrorHandling(async (request) => {
   const id = new URL(request.url).searchParams.get("piece") ?? "";
   const mode = fittingMode();
   const piece = /^[a-z0-9-]{1,60}$/.test(id) ? fittingCandidate(id) : undefined;
-  const open = Boolean(piece) && (mode === "practice" || (mode === "live" && piece !== undefined && piece.id in fittingPictures));
+  const picture = piece ? fittingPictures[piece.id] : undefined;
+  const open = Boolean(piece) && (mode === "practice" || (mode === "live" && picture !== undefined && (await garmentReady(picture))));
 
   return Response.json({ open }, { headers: { "Cache-Control": "no-store" } });
 });
