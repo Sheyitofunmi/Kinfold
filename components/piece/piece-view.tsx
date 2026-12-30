@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { ArrowLeftIcon, HeartIcon, RotateCcwIcon } from "lucide-react";
@@ -40,6 +40,19 @@ export function PieceView({ piece }: { piece: Piece }) {
   const timer = useRef(0);
   const hanger = useRef<Hanger3DHandle>(null);
   const { saved } = useBag();
+  const [fittingOpen, setFittingOpen] = useState(false);
+
+  // First fitting is offered only where the server says this piece can be tried on right now.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/fitting?piece=${piece.id}`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: unknown) => {
+        setFittingOpen(typeof body === "object" && body !== null && "open" in body && body.open === true);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [piece.id]);
 
   const family = piecesIn(piece.department);
   const number = family.findIndex((item) => item.id === piece.id) + 1;
@@ -181,6 +194,14 @@ export function PieceView({ piece }: { piece: Piece }) {
               <HeartIcon className={cn(isSaved && "fill-current")} strokeWidth={1.5} />
             </Button>
           </div>
+          {fittingOpen ? (
+            <div className="flex flex-col gap-2">
+              <Button asChild variant="outline" size="lg">
+                <Link href={`/fitting/${piece.id}`}>First fitting</Link>
+              </Button>
+              <p className={`${label} text-muted-foreground`}>New · try it on, hear how it sits</p>
+            </div>
+          ) : null}
           <p role="status" className="sr-only">
             {announcement}
           </p>

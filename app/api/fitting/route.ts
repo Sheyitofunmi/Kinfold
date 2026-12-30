@@ -14,6 +14,9 @@ import { getClientIp, rateLimit } from "@/lib/rate-limit";
     consent  "yes"  (it is their photo and they agree to the try-on)
   Answers with the picture itself. The X-Fitting-Mode header says whether it is a real try-on
   ("live") or the visitor's own photo handed back ("practice").
+
+  GET /api/fitting?piece=id — whether that piece can be tried on right now: { "open": true }.
+  The product page asks this before it shows the First fitting button.
 */
 
 // A try-on usually takes 15 to 60 seconds.
@@ -137,4 +140,13 @@ export const POST = withErrorHandling(async (request) => {
   await limit("fitting:live:all", { limit: dailyCap(), windowMs: DAY }, `The fitting room is full for today. ${useSample}`);
 
   return picture(await tryOn(photo, garment), "live");
+});
+
+export const GET = withErrorHandling(async (request) => {
+  const id = new URL(request.url).searchParams.get("piece") ?? "";
+  const mode = fittingMode();
+  const piece = /^[a-z0-9-]{1,60}$/.test(id) ? fittingCandidate(id) : undefined;
+  const open = Boolean(piece) && (mode === "practice" || (mode === "live" && piece !== undefined && piece.id in fittingPictures));
+
+  return Response.json({ open }, { headers: { "Cache-Control": "no-store" } });
 });
