@@ -9,6 +9,7 @@ import { ArrowLeftIcon, PauseIcon, PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPrice, piecesIn, type Piece } from "@/lib/catalog";
+import { fittingSamples } from "@/lib/fitting/samples";
 import { pieceHref } from "@/lib/piece-page";
 
 /*
@@ -26,7 +27,15 @@ import { pieceHref } from "@/lib/piece-page";
 type Mode = "live" | "practice";
 type Zone = { id: string; name: string; word: string; /** Where the chalk rests, as a share of the mirror's height. */ at: number; note: string };
 type Photo = { blob: Blob; url: string; check: "ready" | "wide" | "small" };
-type Result = { url: string; mode: Mode; zones: Zone[]; /** True when the notes were written from this picture by the reader. */ read: boolean };
+type Result = {
+  url: string;
+  mode: Mode;
+  zones: Zone[];
+  /** True when the notes were written from this picture by the reader. */
+  read: boolean;
+  /** True for the saved sample: a real try-on, but not of this visitor. */
+  sample?: boolean;
+};
 
 /*
   Practice notes describe the room, never the visitor: no try-on was made, so there is nothing
@@ -240,6 +249,22 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
     setSpeaking(true);
   };
 
+  const sample = fittingSamples[piece.id];
+
+  /** Shows the saved sample. Nothing is sent anywhere and no try-on is spent. */
+  const showSample = () => {
+    if (!sample) return;
+    setError("");
+    setZone(practiceZones[0].id);
+    setResult({
+      url: sample.src,
+      mode: "live",
+      zones: sample.notes.map((item) => ({ ...item, name: parts[item.id].name, word: parts[item.id].word })),
+      read: true,
+      sample: true,
+    });
+  };
+
   const leave = () => {
     if (speaking) stopSpeaking();
     setResult(null);
@@ -316,11 +341,13 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
               <Mirror
                 src={result.url}
                 alt={
-                  result.mode === "live"
-                    ? `You, wearing the ${piece.name}. The notes beside this picture say how it sits.`
-                    : "Your own photo. This was a practice run, so no try-on was made."
+                  result.sample && sample
+                    ? sample.alt
+                    : result.mode === "live"
+                      ? `You, wearing the ${piece.name}. The notes beside this picture say how it sits.`
+                      : "Your own photo. This was a practice run, so no try-on was made."
                 }
-                chip={result.mode === "live" ? "Made with AI" : "Practice · your photo"}
+                chip={result.sample ? "Sample · made with AI" : result.mode === "live" ? "Made with AI" : "Practice · your photo"}
               />
               {/* The chalk line. Its place is the one thing here that has to be set from script. */}
               <div
@@ -356,6 +383,12 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
             ))}
 
             {result.read ? <p className={`${label} text-muted-foreground`}>Written by AI from the picture</p> : null}
+
+            {result.sample ? (
+              <p className="border-l border-foreground pl-4 text-sm text-muted-foreground">
+                Our sample. A real try-on of this piece, made on this site and published with the wearer&apos;s consent. It costs no try-on.
+              </p>
+            ) : null}
 
             {result.mode === "practice" ? (
               <p className="border-l border-foreground pl-4 text-sm text-muted-foreground">
@@ -396,7 +429,7 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
                 <Link href={home}>Choose a size · {formatPrice(piece.price)}</Link>
               </Button>
               <Button variant="outline" size="lg" onClick={leave}>
-                Another photo
+                {result.sample ? "Use my own photo" : "Another photo"}
               </Button>
             </div>
           </div>
@@ -496,6 +529,14 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
             <p role="status" className={`${label} text-muted-foreground`}>
               {busy ? "Dressing the glass. This can take up to a minute." : mode === "practice" ? "Practice run · costs no try-on" : "Uses one of your two try-ons"}
             </p>
+            {sample ? (
+              <div className="flex flex-col gap-2 border-t border-foreground/20 pt-4">
+                <Button variant="outline" size="lg" onClick={showSample}>
+                  See our sample
+                </Button>
+                <p className={`${label} text-muted-foreground`}>No photo needed · costs no try-on</p>
+              </div>
+            ) : null}
             {error ? (
               <p role="alert" className="border-l border-destructive pl-4 text-sm text-destructive">
                 {error}

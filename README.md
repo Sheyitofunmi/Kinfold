@@ -2,7 +2,7 @@
 
 A concept clothing store for women, men and children, where every department is a different physical stage: a fitting-room rail, a dry cleaner's conveyor in the dark, and a nursery mobile that turns on its own.
 
-There are no models. The garments hang, swing, turn and fall onto their hooks, and the whole site is built around that.
+There are no models on the shop floor. The garments hang, swing, turn and fall onto their hooks, and the whole site is built around that. The one place a person appears is the fitting room, and that person is you.
 
 ![Women: the fitting room](docs/screenshots/women.webp)
 
@@ -32,6 +32,41 @@ Switching department doesn't just load a page. The old stage slides away in a bl
 |---|---|
 | ![Saved](docs/screenshots/saved.webp) | ![Phone](docs/screenshots/phone.webp) |
 | Hearted pieces wait on a rail of their own, each with a paper tag. | Every stage works at 375px. On phones the receipt feeds up from the bottom of the screen, like paper from a till. |
+
+## First fitting: the mirror that speaks
+
+![First fitting](docs/screenshots/first-fitting.webp)
+
+Six pieces have a **First fitting** button. Show the glass a photo of yourself and [Clothsy AI](https://clothsyai.fabricvton.com)'s try-on API puts the piece on you. Then the page tells you in plain words where the cloth lands, one part at a time: neckline, shoulder and sleeve, body, hem. A tailor's chalk line moves to each part, and Play reads every note aloud.
+
+Most try-on tools hand you a picture and stop there, which is no use to a shopper who can't see it. This one is built so you can learn how a piece sits without seeing the picture at all.
+
+I built this part for HackTheFashion Global'26. The store itself was already live in November 2026. Everything in this section was added from 30 December 2026, and the commit history shows it.
+
+**How it works**
+
+- Your photo is scaled down and redrawn in the browser, which also drops its location data, then sent to `/api/fitting`.
+- The server checks that it is a real JPEG or PNG under 4 MB. A vision model on [Groq](https://groq.com) then checks that it shows one person, upright, head to hips. A photo that fails is turned away before a try-on is spent.
+- The try-on is made with the official `clothsy-ai` SDK. The key stays on the server.
+- The finished picture comes back through the site's own server, so the page still loads images from this site only.
+- The same vision model writes the four notes from the finished picture and says where each part sits, which is how the chalk line knows where to rest.
+- Each visitor gets two try-ons a day, and the whole site has a daily cap.
+
+**What the notes may say**
+
+They describe the garment and where it lands on you: "It ends at your hip." They never comment on the person. No skin, hair, face, body shape, weight or age, no measurements and no advice on size. The prompt sets that rule, and a word check on the server drops any note that breaks it.
+
+**What you should know before you use it**
+
+- The picture is made by AI and the notes are written by AI. Both are labelled on the page.
+- KINFOLD stores no visitor photo. Clothsy AI keeps the photo and the result for up to 90 days and may use them to improve its AI. The consent line says so before anything is sent.
+- The glass can't tell how the cloth feels or whether the size is right. The size chart is still the place for that.
+- "See our sample" shows a real try-on of me in the pleated chiffon gown, made on this site. It needs no photo and costs no try-on.
+- It is for adults. Children's pieces never enter the fitting room.
+
+**Keyboard and screen readers**
+
+The four parts are a tab list: up and down arrows move the chalk. When the picture is ready, focus moves to the notes. The note for each part is announced as you move, and Play reads all four in order with the browser's own voice. With reduced motion on, the chalk moves without sliding.
 
 ## How it is built
 
@@ -83,6 +118,8 @@ lib/catalog.ts            Every piece: name, price, story, cloth notes, colours,
 lib/looks.ts              The six outfits
 lib/bag.ts                Bag and saved list
 lib/share-image.tsx       Link-preview cards
+lib/fitting/              First fitting: the Clothsy call, the notes reader, the sample
+app/fitting/, app/api/fitting/   The fitting room page and its try-on route
 public/garments/          The garment pictures (transparent WebP)
 docs/                     Tools and screenshots
 ```
@@ -95,7 +132,9 @@ The project is set up for Vercel. Import the repo, then add these environment va
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | The site's address, with no slash at the end. |
 | `APP_SECRET` | A random string of at least 32 characters (`openssl rand -base64 32`). |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | From a free Upstash Redis database; the contact form's rate limit needs them. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | From a free Upstash Redis database; the rate limits on the contact form and the fitting room need them. |
+| `CLOTHSY_API_KEY` | From Clothsy AI. Makes the try-ons. Without it the fitting room is closed on the live site. |
+| `GROQ_API_KEY` | From Groq. Writes the fit notes and checks the photo. Without it the try-on still works, with plain stand-in notes. |
 
 `DEPLOY.md` has the full checklist.
 
@@ -103,6 +142,7 @@ The project is set up for Vercel. Import the repo, then add these environment va
 
 - Fonts: [Anybody](https://fonts.google.com/specimen/Anybody), [Fraunces](https://fonts.google.com/specimen/Fraunces), [Geist and Geist Mono](https://vercel.com/font), all under the SIL Open Font Licence.
 - Icons: [Lucide](https://lucide.dev).
+- Try-on: [Clothsy AI](https://clothsyai.fabricvton.com). Fit notes: a vision model served by [Groq](https://groq.com).
 - Garment pictures: cut out from design reference sheets for this concept. KINFOLD is not a real shop, and no other brand is shown.
 
 ## Author
