@@ -34,7 +34,7 @@ const rules = [
   "Describe only the clothing and where it lands on the wearer, using plain landmarks: collarbone, shoulder, elbow, wrist, chest, waist, hip, knee, calf, ankle.",
   "Never mention or judge the person: no skin, hair, face, body shape, weight, age, looks or whether it suits them.",
   "No measurements, no sizes, no advice on what size to buy.",
-  "Write to the wearer as 'you'. One or two short, calm sentences per part. No exclamation marks.",
+  "Write to the wearer as 'you' and 'your'. One or two short, calm sentences per part. British spelling. No exclamation marks.",
   "If a part is not in the picture, say so plainly.",
   "Answer with JSON only.",
 ].join(" ");
@@ -95,8 +95,9 @@ export async function fitNotes(picture: Photo, garment: string): Promise<FitNote
       picture,
       `The picture shows a person wearing: ${garment}. Describe how it sits at four parts, in this order: ` +
         `"neck" (neckline or collar), "sleeve" (shoulder and sleeve), "body" (chest to waist), "hem" (where it ends). ` +
-        `For each part give "at": how far down the picture that part is, as a number from 0 (top edge) to 100 (bottom edge). ` +
-        `Reply as {"zones":[{"id":"neck","at":18,"note":"..."},{"id":"sleeve","at":30,"note":"..."},{"id":"body","at":45,"note":"..."},{"id":"hem","at":80,"note":"..."}]}.`,
+        `For each part give "at": look at this picture and measure how far down it that part sits, as a whole number from 0 (top edge) to 100 (bottom edge). ` +
+        `For "hem", "at" is where the garment's lower edge is. Work each number out from the picture itself. ` +
+        `Reply as {"zones":[{"id":"neck","at":<number>,"note":"<text>"},{"id":"sleeve","at":<number>,"note":"<text>"},{"id":"body","at":<number>,"note":"<text>"},{"id":"hem","at":<number>,"note":"<text>"}]}.`,
     );
     if (answer === null) return null;
 

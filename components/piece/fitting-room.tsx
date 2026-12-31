@@ -329,7 +329,7 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
                 style={{ top: `${current.at}%` }}
               >
                 <div className="h-1 -translate-y-1/2 border-y border-foreground/40 bg-paper" />
-                <div className="absolute top-0 right-0 flex w-28 translate-x-1/4 flex-col items-center lg:translate-x-3/4">
+                <div className="absolute top-0 right-0 flex w-28 translate-x-1/4 flex-col items-center xl:translate-x-3/4">
                   <span className="h-6 w-px bg-foreground" />
                   <div className="origin-top rotate-2 bg-paper px-3 py-2 text-center motion-safe:animate-breathe">
                     <p className={`${label} text-muted-foreground`}>Chalk {number}</p>
