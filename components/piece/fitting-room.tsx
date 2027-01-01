@@ -158,6 +158,7 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
   const glassTitle = useRef<HTMLHeadingElement>(null);
   const room = useRef<HTMLDivElement>(null);
   const urls = useRef(new Set<string>());
+  const spoken = useRef<SpeechSynthesisUtterance[]>([]);
   const canSpeak = useSyncExternalStore(subscribeNever, () => "speechSynthesis" in window, () => false);
 
   const colour = piece.colours[0].name;
@@ -230,22 +231,44 @@ export function FittingRoom({ piece, mode, reader }: { piece: Piece; mode: Mode;
   };
 
   const stopSpeaking = () => {
+    spoken.current = [];
     window.speechSynthesis.cancel();
     setSpeaking(false);
   };
 
-  /** Reads every note in turn. The chalk moves to each part as its note begins. */
+  /**
+   * Reads every note in turn. The chalk moves to each part as its note begins.
+   * Each note is handed to the browser only when the one before has ended, and the lines are
+   * kept in a ref: Chrome can drop a queued line nothing still points to, which stopped the
+   * reading after two notes.
+   */
   const play = () => {
     if (speaking) return stopSpeaking();
     window.speechSynthesis.cancel();
-    zones.forEach((item, index) => {
+    const lines = zones.map((item) => {
       const line = new SpeechSynthesisUtterance(`${item.name}. ${item.note}`);
       line.rate = 0.92;
       line.onstart = () => setZone(item.id);
-      line.onerror = () => setSpeaking(false);
-      if (index === zones.length - 1) line.onend = () => setSpeaking(false);
-      window.speechSynthesis.speak(line);
+      return line;
     });
+    const finish = () => {
+      if (spoken.current !== lines) return;
+      spoken.current = [];
+      setSpeaking(false);
+    };
+    lines.forEach((line, index) => {
+      line.onerror = finish;
+      line.onend = () => {
+        if (spoken.current !== lines) return;
+        const next = lines[index + 1];
+        if (next) window.speechSynthesis.speak(next);
+        else finish();
+      };
+    });
+    const first = lines[0];
+    if (!first) return;
+    spoken.current = lines;
+    window.speechSynthesis.speak(first);
     setSpeaking(true);
   };
 
